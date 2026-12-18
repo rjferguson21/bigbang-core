@@ -21,7 +21,7 @@ annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   helm.sh/images: |
     - name: pilot
-      image: registry1.dso.mil/ironbank/opensource/istio/pilot:1.30.4
+      image: registry1.dso.mil/ironbank/opensource/istio/pilot:1.32.1
     - name: proxyv2
       image: registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.30.4
   bigbang.dev/upstreamReleaseNotesMarkdown: |
