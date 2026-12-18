@@ -185,7 +185,7 @@ upstream:
         image:
           registry: registry1.dso.mil
           repository: ironbank/opensource/prometheus-operator/prometheus-config-reloader
-          tag: "v0.92.1"
+          tag: v0.96.0
         securityContext:
           capabilities:
             drop:
