@@ -45,8 +45,8 @@ components:
       - registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.8.1
       - registry1.dso.mil/ironbank/opensource/bats/bats:1.13.0
       - registry1.dso.mil/ironbank/opensource/bats/bats:1.14.0
-      - registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.11.0
-      - registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.18.0
+      - registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.17.0
+      - registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.23.0
       - registry1.dso.mil/ironbank/opensource/grafana/grafana-image-renderer:v5.12.3
       - registry1.dso.mil/ironbank/opensource/grafana/helm-chart-toolbox-kubectl:1.0
       - registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.1
@@ -69,6 +69,7 @@ components:
       - registry1.dso.mil/ironbank/opensource/kyverno/kyvernopre:v1.19.1
       - registry1.dso.mil/ironbank/opensource/kyverno:v1.19.1
       - registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.92.1
+      - registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.96.0
       - registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator:v0.92.1
       - registry1.dso.mil/ironbank/opensource/prometheus/alertmanager:v0.33.1
       - registry1.dso.mil/ironbank/opensource/prometheus/blackbox_exporter:v0.28.0
