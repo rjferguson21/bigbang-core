@@ -18,3 +18,6 @@ when no local checkout is present. Traces are uploaded on failure.
 The job prints nodes, HelmReleases, Packages, istio-system pods and the
 ambient-test namespace on every run, and pod descriptions, logs, istio-cni/
 ztunnel logs, warning events and Flux controller logs on failure.
+
+Renovate PRs also run `renovate-finalize.yaml`; see
+[Dependency updates](renovate.md).

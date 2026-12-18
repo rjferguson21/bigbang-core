@@ -63,5 +63,6 @@ Full docs live in [`docs/`](docs/) (published to GitHub Pages):
 - [Architecture](docs/architecture.md) — how the operator, core chart and packages fit together
 - [Dev workflow](docs/dev-workflow.md) — the Taskfile harness, cluster lifecycle and profiles
 - [CI](docs/ci.md) — what the GitHub Actions pipeline does
+- [Dependency updates](docs/renovate.md) — Renovate and the finalize workflow
 - [Testing](docs/testing.md) — the shared Playwright end-to-end suite
 - [Packages](docs/packages.md) — the app and core package list

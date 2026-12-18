@@ -1,0 +1,60 @@
+name: Renovate finalize
+
+# Adds what Renovate can't to its PRs: chart version bump, vendored subcharts,
+# CHANGELOG, zarf images and READMEs (scripts/renovate_finalize.py).
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: renovate-finalize-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  finalize:
+    if: startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # The PAT makes the pushed commit trigger CI, which GITHUB_TOKEN pushes don't.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          token: ${{ secrets.RENOVATE_TOKEN }}
+
+      - name: Install Task
+        uses: go-task/setup-task@v1
+        with:
+          version: 3.x
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.3.0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Finalize
+        run: |
+          python -m pip install PyYAML==6.0.3
+          out=$(python scripts/renovate_finalize.py origin/main)
+          echo "$out"
+          if grep -q "regenerate READMEs" <<<"$out"; then task readme; fi
+
+      - name: Commit
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "already finalized"
+            exit 0
+          fi
+          git -c user.name=renovate-finalize -c user.email=renovate-finalize@users.noreply.github.com \
+            commit -m "Bump chart versions, CHANGELOG and READMEs"
+          git push
