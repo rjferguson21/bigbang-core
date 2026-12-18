@@ -1,6 +1,6 @@
 apiVersion: v2
 name: istiod
-version: 1.32.1-bb.0
+version: 1.30.4-bb.2
 appVersion: 1.30.4
 description: Helm chart for istio control plane. This variant delegates Istio and NetworkPolicy configuration to the Big Bang operator via a Package CR instead of bb-common.
 icon: https://istio.io/latest/favicons/android-192x192.png
@@ -13,7 +13,7 @@ sources:
 dependencies:
   - name: istiod
     repository: https://blob.istio.io/istio-release/charts
-    version: 1.32.1
+    version: 1.30.4
     alias: upstream
 annotations:
   bigbang.dev/passthrough: "true"
@@ -21,8 +21,8 @@ annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   helm.sh/images: |
     - name: pilot
-      image: registry1.dso.mil/ironbank/opensource/istio/pilot:1.32.1
+      image: registry1.dso.mil/ironbank/opensource/istio/pilot:1.30.4
     - name: proxyv2
-      image: registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.32.1
+      image: registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.30.4
   bigbang.dev/upstreamReleaseNotesMarkdown: |
     - [Find upstream chart's release notes and CHANGELOG here](https://istio.io/latest/news/releases)

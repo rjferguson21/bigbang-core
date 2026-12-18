@@ -4,14 +4,6 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [1.32.1-bb.0] (2026-12-18)
-
-### Changed
-
-- Update gateway subchart from 1.30.4 to 1.32.1
-- Update proxyv2 image from `registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.30.4` to `registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.32.1`
-- Update kubectl image from `registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35` to `registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37`
-
 ## [1.30.4-bb.5] (2026-10-15)
 
 ### Removed
