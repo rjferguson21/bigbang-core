@@ -1,0 +1,20 @@
+{{- $config := .Values.waypoint.config }}
+{{- if $config }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.waypoint.name }}-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.waypoint.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+data:
+  {{- range $key, $value := $config }}
+  {{- if $value }}
+  {{ $key }}: |
+    {{- toYaml $value | nindent 4 }}
+  {{- end }}
+  {{- end }}
+{{- end }}

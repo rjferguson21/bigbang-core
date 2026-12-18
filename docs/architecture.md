@@ -42,6 +42,36 @@ labeled `istio.io/dataplane-mode=ambient` instead of `istio-injection=enabled`.
 
 Set `istio.ambient.enabled: false` for classic sidecar mode (istiod injects an
 istio-proxy sidecar into mesh pods; `istio-cni`/`ztunnel` are not deployed).
+Ambient mode also deploys the `gateway-api` package (standard-channel Gateway
+API CRDs), which Istio waypoints are built on.
+
+## Egress gateway (alpha)
+
+`istio.egressGateway.enabled: true` (ambient only) routes package egress
+through one shared [waypoint](https://istio.io/latest/docs/ambient/usage/waypoint/):
+
+- The `istio-egress-gateway` package deploys the `egress-waypoint` Gateway in
+  the `istio-egress` namespace, with a default-deny AuthorizationPolicy on it.
+  It runs at wave 2, before any workload binds to it.
+- The parent chart sets the operator's global egress waypoint
+  (`globalConfig.routes.defaults.outbound.egressGateway`) to
+  `istio-egress/<waypoint.name>`, derived from that package's values so the
+  two can't drift.
+- The operator then binds every ambient Package's outbound routes to the
+  waypoint: the ServiceEntry gets the `istio.io/use-waypoint` labels, an ALLOW
+  AuthorizationPolicy admits the Package's namespace (or the route's `from`
+  sources) at the waypoint, and a NetworkPolicy allows HBONE (15008) to the
+  waypoint pods. A route or `routes.defaults.outbound` opts out with
+  `egressGateway: false`.
+
+The waypoint only sees traffic that reaches it. Ambient has no
+`REGISTRY_ONLY` equivalent, so any egress NetworkPolicy wide enough to reach
+the internet directly (the shared `sso`/`storage-subnets` definitions are
+`0.0.0.0/0`, and several packages ship broad egress rules) is a path around
+it. Tighten those before relying on the waypoint for enforcement.
+
+A waypoint keeps one ServiceEntry per hostname, so two Packages declaring the
+same external host conflict; the operator doesn't merge them yet.
 
 ## Shared ingress configuration
 
@@ -53,7 +83,8 @@ gateway list; route-specific `gateways` and Package
 `routes.defaults.inbound.gateways` override the shared default. Standalone
 installs of these charts need one of those defaults or an explicit route list.
 Gateway definitions also apply to packages that retain explicit gateway lists.
-Egress gateway configuration is not enabled.
+Egress waypoint configuration is covered under
+[Egress gateway](#egress-gateway-alpha).
 
 ## Helm hook networking
 

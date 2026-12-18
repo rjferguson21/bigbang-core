@@ -1,0 +1,33 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.waypoint.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.waypoint.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+    {{- with .Values.waypoint.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .Values.waypoint.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  gatewayClassName: {{ .Values.waypoint.gatewayClassName }}
+  {{- if .Values.waypoint.config }}
+  infrastructure:
+    parametersRef:
+      group: ""
+      kind: ConfigMap
+      name: {{ .Values.waypoint.name }}-config
+  {{- end }}
+  listeners:
+    - name: mesh
+      port: {{ .Values.waypoint.listeners.port }}
+      protocol: HBONE
+      allowedRoutes:
+        namespaces:
+          from: {{ .Values.waypoint.listeners.allowedRoutesNamespacesFrom }}
