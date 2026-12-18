@@ -34,6 +34,6 @@ annotations:
       image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/readiness-checker:v1.20.0
 dependencies:
   - name: kyverno
-    version: 3.9.1
+    version: 3.10.0
     repository: https://kyverno.github.io/kyverno/
     alias: "upstream"
