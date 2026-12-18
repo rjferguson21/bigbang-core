@@ -113,7 +113,7 @@ dependencies:
         parent: thanosRuler
   - name: prometheus-snmp-exporter
     repository: https://prometheus-community.github.io/helm-charts
-    version: "9.16.1"
+    version: 9.22.0
     condition: snmpExporter.enabled
     alias: snmpExporter
   - name: prometheus-blackbox-exporter
