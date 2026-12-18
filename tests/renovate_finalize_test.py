@@ -10,26 +10,36 @@ finalize = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(finalize)
 
 ZARF = """\
+components:
+  - name: bigbang-core
+    images:
+      # operator chart
+      - ghcr.io/rjferguson21/bigbang-operator:0.8.0
       - registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.1
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.6
+  - name: next
 """
 
 
-class ReplaceImagesTest(unittest.TestCase):
-    def test_tag_that_extends_the_old_one(self):
-        pairs = [("registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.1",
-                  "registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.11")]
-        once = finalize.replace_images(ZARF, pairs)
-        self.assertIn("loki:3.7.11\n", once)
-        self.assertEqual(once, finalize.replace_images(once, pairs))
-
-    def test_only_whole_references(self):
-        pairs = [("registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34",
-                  "registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37")]
-        out = finalize.replace_images(ZARF, pairs)
-        self.assertIn("kubectl:v1.37\n", out)
-        self.assertIn("kubectl:v1.34.6\n", out)
+class ZarfImagesTest(unittest.TestCase):
+    def test_rebuilds_registry1_entries_only(self):
+        images = {
+            "registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.11",
+            "registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.6",
+        }
+        out = finalize.zarf_images(ZARF, images)
+        self.assertEqual(out, """\
+components:
+  - name: bigbang-core
+    images:
+      # operator chart
+      - ghcr.io/rjferguson21/bigbang-operator:0.8.0
+      - registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.11
+      - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.6
+  - name: next
+""")
+        self.assertEqual(out, finalize.zarf_images(out, images))
 
 
 if __name__ == "__main__":

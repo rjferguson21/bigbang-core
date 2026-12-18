@@ -28,7 +28,7 @@ PR and commits the rest, the same way a hand-made package change looks:
   API appVersion) moved, otherwise `-bb.N+1`;
 - re-vendored `charts/*.tgz`, and fresh Gateway API CRDs;
 - a CHANGELOG entry listing the subchart and image changes;
-- image changes carried into `zarf/zarf.yaml`;
+- `zarf/zarf.yaml`'s image list rebuilt from the core charts' `helm.sh/images`;
 - an operator bump also bumps the core chart's patch version and CHANGELOG;
 - regenerated READMEs.
 
