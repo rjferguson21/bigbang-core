@@ -335,7 +335,7 @@ upstream:
     thanosImage:
       registry: registry1.dso.mil
       repository: ironbank/opensource/thanos/thanos
-      tag: v0.41.0
+      tag: v0.42.2
       sha: ""
     ## kubectl image to use when cleaning up
     kubectlImage:
