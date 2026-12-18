@@ -1,0 +1,76 @@
+name: kyverno
+charts:
+  kyverno:
+    repo: https://kyverno.github.io/kyverno/
+    name: kyverno
+    versions: ^3
+    targets:
+    - file: core/kyverno/chart/Chart.yaml
+      dependency: 0
+images:
+  kubectl:
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl
+    track: ^1
+    tagfilter: ^v\d+\.\d+$
+    keys:
+      core/kyverno/chart/values.yaml:
+      - $.upstream.webhooksCleanup.image.tag
+    refs:
+    - core/kyverno/chart/Chart.yaml
+    - core/kyverno/chart/values.yaml
+  kyverno:
+    image: registry1.dso.mil/ironbank/opensource/kyverno
+    from: kyverno Chart.yaml .appVersion
+    keys:
+      core/kyverno/chart/values.yaml:
+      - $.upstream.admissionController.container.image.tag
+    refs:
+    - core/kyverno/chart/Chart.yaml
+  background-controller:
+    image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/background-controller
+    from: kyverno Chart.yaml .appVersion
+    keys:
+      core/kyverno/chart/values.yaml:
+      - $.upstream.backgroundController.image.tag
+    refs:
+    - core/kyverno/chart/Chart.yaml
+  cleanup-controller:
+    image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/cleanup-controller
+    from: kyverno Chart.yaml .appVersion
+    keys:
+      core/kyverno/chart/values.yaml:
+      - $.upstream.cleanupController.image.tag
+    refs:
+    - core/kyverno/chart/Chart.yaml
+  readiness-checker:
+    image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/readiness-checker
+    from: kyverno Chart.yaml .appVersion
+    keys:
+      core/kyverno/chart/values.yaml:
+      - $.upstream.test.image.tag
+    refs:
+    - core/kyverno/chart/Chart.yaml
+  reports-controller:
+    image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/reports-controller
+    from: kyverno Chart.yaml .appVersion
+    keys:
+      core/kyverno/chart/values.yaml:
+      - $.upstream.reportsController.image.tag
+    refs:
+    - core/kyverno/chart/Chart.yaml
+  kyvernocli:
+    image: registry1.dso.mil/ironbank/opensource/kyverno/kyvernocli
+    from: kyverno Chart.yaml .appVersion
+    keys:
+      core/kyverno/chart/values.yaml:
+      - $.upstream.crds.migration.image.tag
+    refs:
+    - core/kyverno/chart/Chart.yaml
+  kyvernopre:
+    image: registry1.dso.mil/ironbank/opensource/kyverno/kyvernopre
+    from: kyverno Chart.yaml .appVersion
+    keys:
+      core/kyverno/chart/values.yaml:
+      - $.upstream.admissionController.initContainer.image.tag
+    refs:
+    - core/kyverno/chart/Chart.yaml

@@ -1,0 +1,157 @@
+# One package's upstream charts and Iron Bank images (see docs/updatecli.md).
+#   updatecli diff --config updatecli/package.yaml --values updatecli/values/<package>.yaml
+#
+# Images with `from` take their tag from an upstream chart release and must
+# exist in Iron Bank, or the whole pipeline is skipped; images with `track`
+# follow the newest Iron Bank tag matching `tagfilter` within that constraint.
+name: "{{ .name }}: upstream charts and Iron Bank images"
+pipelineid: "{{ .name }}"
+{{- $github := env "GITHUB_TOKEN" }}
+{{- if $github }}
+{{- $repo := split "/" (requiredEnv "GITHUB_REPOSITORY") }}
+
+scms:
+  default:
+    kind: github
+    spec:
+      owner: "{{ $repo._0 }}"
+      repository: "{{ $repo._1 }}"
+      branch: main
+      token: "{{ $github }}"
+      username: updatecli
+      user: updatecli
+      email: updatecli@users.noreply.github.com
+      # updatecli/main/<package>; update-finalize picks these up
+      workingbranchseparator: /
+
+actions:
+  default:
+    kind: github/pullrequest
+    scmid: default
+    spec:
+      title: "Update {{ .name }}"
+{{- end }}
+
+sources:
+{{- range $id, $c := .charts }}
+  chart-{{ $id }}:
+    name: "{{ $c.name }} chart version"
+{{- if $c.appVersionOf }}
+    kind: shell
+    dependson:
+      - image-{{ $c.appVersionOf }}
+    spec:
+      command: updatecli/chart-for-appversion.sh {{ $c.repo }} {{ $c.name }} {{ `{{ source "image-` }}{{ $c.appVersionOf }}{{ `" }}` }}
+{{- else if $c.followImage }}
+{{- $lead := index $.images $c.followImage }}
+    # the chart version is the app version: take the newest one Iron Bank has
+    kind: dockerimage
+    spec:
+      image: {{ $lead.image }}
+      tagfilter: '^\d+\.\d+\.\d+$'
+      versionfilter:
+        kind: semver
+        pattern: "{{ $c.versions }}"
+{{- if env "REGISTRY1_USERNAME" }}
+      username: '{{ env "REGISTRY1_USERNAME" }}'
+      password: '{{ env "REGISTRY1_PASSWORD" }}'
+{{- end }}
+{{- else }}
+    kind: helmchart
+    spec:
+      url: "{{ $c.repo }}"
+      name: "{{ $c.name }}"
+      versionfilter:
+        kind: semver
+        pattern: "{{ $c.versions }}"
+{{- end }}
+{{- end }}
+{{- range $id, $img := .images }}
+  image-{{ $id }}:
+{{- if $img.from }}
+{{- $from := splitn " " 3 $img.from }}
+{{- $chart := index $.charts $from._0 }}
+    name: "{{ $id }} tag in that {{ $chart.name }} release"
+    kind: shell
+    dependson:
+      - chart-{{ $from._0 }}
+    spec:
+      command: updatecli/chart-default.sh {{ $chart.repo }} {{ $chart.name }} {{ `{{ source "chart-` }}{{ $from._0 }}{{ `" }}` }} {{ $from._1 }} '{{ $from._2 }}'
+{{- else }}
+    name: "{{ $id }} Iron Bank tag"
+    kind: dockerimage
+    spec:
+      image: {{ $img.image }}
+      tagfilter: '{{ $img.tagfilter }}'
+      versionfilter:
+        kind: semver
+        pattern: "{{ $img.track }}"
+{{- if env "REGISTRY1_USERNAME" }}
+      username: '{{ env "REGISTRY1_USERNAME" }}'
+      password: '{{ env "REGISTRY1_PASSWORD" }}'
+{{- end }}
+{{- end }}
+{{- end }}
+
+conditions:
+{{- range $id, $img := .images }}
+{{- if $img.from }}
+  image-{{ $id }}-in-ironbank:
+    name: "Iron Bank has {{ $id }}"
+    kind: dockerimage
+    sourceid: image-{{ $id }}
+    spec:
+      image: {{ $img.image }}
+{{- if env "REGISTRY1_USERNAME" }}
+      username: '{{ env "REGISTRY1_USERNAME" }}'
+      password: '{{ env "REGISTRY1_PASSWORD" }}'
+{{- end }}
+{{- end }}
+{{- end }}
+
+targets:
+{{- range $id, $c := .charts }}
+{{- range $i, $t := $c.targets }}
+  chart-{{ $id }}-{{ $i }}:
+    name: "Bump {{ $c.name }} subchart in {{ $t.file }}"
+    kind: yaml
+    sourceid: chart-{{ $id }}
+{{- if $github }}
+    scmid: default
+{{- end }}
+    spec:
+      file: {{ $t.file }}
+      key: $.dependencies[{{ $t.dependency }}].version
+{{- end }}
+{{- end }}
+{{- range $id, $img := .images }}
+{{- $n := 0 }}
+{{- range $file, $keys := $img.keys }}
+{{- range $key := $keys }}
+{{- $n = add1 $n }}
+  image-{{ $id }}-key-{{ $n }}:
+    name: "Set {{ $id }} tag at {{ $key }} in {{ $file }}"
+    kind: yaml
+    sourceid: image-{{ $id }}
+{{- if $github }}
+    scmid: default
+{{- end }}
+    spec:
+      file: {{ $file }}
+      key: {{ $key }}
+{{- end }}
+{{- end }}
+{{- range $i, $file := $img.refs }}
+  image-{{ $id }}-ref-{{ $i }}:
+    name: "Set {{ $id }} in {{ $file }}"
+    kind: file
+    sourceid: image-{{ $id }}
+{{- if $github }}
+    scmid: default
+{{- end }}
+    spec:
+      file: {{ $file }}
+      matchpattern: '({{ $img.image }}):[^\s"'']+'
+      replacepattern: '${1}:{{ `{{ source "image-` }}{{ $id }}{{ `" }}` }}'
+{{- end }}
+{{- end }}

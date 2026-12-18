@@ -1,49 +1,171 @@
 name: monitoring
-chart:
-  file: core/monitoring/chart/Chart.yaml
-  values: core/monitoring/chart/values.yaml
-  dependency: 0
-  repo: https://prometheus-community.github.io/helm-charts
-  name: kube-prometheus-stack
-  versions: "~87"
-# Images that must move with the chart. `from` is "<file in the upstream chart>
-# <yq expression>" for the version that chart release expects.
+charts:
+  kube-prometheus-stack:
+    repo: https://prometheus-community.github.io/helm-charts
+    name: kube-prometheus-stack
+    versions: ^87
+    targets:
+    - file: core/monitoring/chart/Chart.yaml
+      dependency: 0
+  prometheus-snmp-exporter:
+    repo: https://prometheus-community.github.io/helm-charts
+    name: prometheus-snmp-exporter
+    versions: ^9
+    targets:
+    - file: core/monitoring/chart/Chart.yaml
+      dependency: 1
+  prometheus-blackbox-exporter:
+    repo: https://prometheus-community.github.io/helm-charts
+    name: prometheus-blackbox-exporter
+    versions: ^11
+    targets:
+    - file: core/monitoring/chart/Chart.yaml
+      dependency: 2
+  prometheus-operator-crds:
+    repo: https://prometheus-community.github.io/helm-charts
+    name: prometheus-operator-crds
+    appVersionOf: prometheus-operator
+    targets:
+    - file: core/prometheus-operator-crds/chart/Chart.yaml
+      dependency: 0
 images:
-  prometheus-operator:
-    image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator
-    from: Chart.yaml .appVersion
+  base:
+    image: registry1.dso.mil/ironbank/big-bang/base
+    track: ^2
+    tagfilter: ^\d+\.\d+\.\d+$
     keys:
-      - $.upstream.prometheusOperator.image.tag
+      core/monitoring/chart/values.yaml:
+      - $.upstream.grafana.downloadDashboardsImage.tag
+      - $.upstream.prometheusOperator.admissionWebhooks.cleanupProxy.image.tag
+      - $.cleanUpgrade.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  grafana-plugins:
+    image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins
+    track: ^13
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.grafana.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  k8s-sidecar:
+    image: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar
+    track: ^2
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.grafana.sidecar.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  bats:
+    image: registry1.dso.mil/ironbank/opensource/bats/bats
+    track: ^1
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.grafana.testFramework.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  kube-webhook-certgen:
+    image: registry1.dso.mil/ironbank/opensource/ingress-nginx/kube-webhook-certgen
+    track: ^1
+    tagfilter: ^v\d+\.\d+\.\d+$
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.prometheusOperator.admissionWebhooks.patch.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  kube-state-metrics:
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics
+    from: kube-prometheus-stack charts/kube-state-metrics/Chart.yaml "v" + .appVersion
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.kube-state-metrics.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  kubectl:
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl
+    track: ^1
+    tagfilter: ^v\d+\.\d+\.\d+$
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.prometheusOperator.kubectlImage.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
   prometheus-config-reloader:
     image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader
-    from: Chart.yaml .appVersion
+    from: kube-prometheus-stack Chart.yaml .appVersion
     keys:
+      core/monitoring/chart/values.yaml:
       - $.upstream.prometheusOperator.prometheusConfigReloader.image.tag
       - $.blackboxExporter.configReloader.image.tag
       - $.snmpExporter.configmapReload.image.tag
-  prometheus:
-    image: registry1.dso.mil/ironbank/opensource/prometheus/prometheus
-    from: values.yaml .prometheus.prometheusSpec.image.tag | sub("-distroless$"; "")
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  prometheus-operator:
+    image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator
+    from: kube-prometheus-stack Chart.yaml .appVersion
     keys:
-      - $.upstream.prometheus.prometheusSpec.image.tag
+      core/monitoring/chart/values.yaml:
+      - $.upstream.prometheusOperator.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
   alertmanager:
     image: registry1.dso.mil/ironbank/opensource/prometheus/alertmanager
-    from: values.yaml .alertmanager.alertmanagerSpec.image.tag | sub("-distroless$"; "")
+    from: kube-prometheus-stack values.yaml .alertmanager.alertmanagerSpec.image.tag | sub("-distroless$"; "")
     keys:
+      core/monitoring/chart/values.yaml:
       - $.upstream.alertmanager.alertmanagerSpec.image.tag
-  thanos:
-    image: registry1.dso.mil/ironbank/opensource/thanos/thanos
-    from: values.yaml .thanosRuler.thanosRulerSpec.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  blackbox_exporter:
+    image: registry1.dso.mil/ironbank/opensource/prometheus/blackbox_exporter
+    from: prometheus-blackbox-exporter Chart.yaml .appVersion
     keys:
-      - $.upstream.prometheusOperator.thanosImage.tag
-      - $.upstream.thanosRuler.image.tag
-  kube-state-metrics:
-    image: registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics
-    from: charts/kube-state-metrics/Chart.yaml "v" + .appVersion
-    keys:
-      - $.upstream.kube-state-metrics.image.tag
+      core/monitoring/chart/values.yaml:
+      - $.blackboxExporter.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
   node-exporter:
     image: registry1.dso.mil/ironbank/opensource/prometheus/node-exporter
-    from: charts/prometheus-node-exporter/Chart.yaml "v" + .appVersion
+    from: kube-prometheus-stack charts/prometheus-node-exporter/Chart.yaml "v" + .appVersion
     keys:
+      core/monitoring/chart/values.yaml:
       - $.upstream.prometheus-node-exporter.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  prometheus:
+    image: registry1.dso.mil/ironbank/opensource/prometheus/prometheus
+    from: kube-prometheus-stack values.yaml .prometheus.prometheusSpec.image.tag | sub("-distroless$"; "")
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.prometheus.prometheusSpec.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  snmp_exporter:
+    image: registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter
+    from: prometheus-snmp-exporter Chart.yaml .appVersion
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.snmpExporter.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  thanos:
+    image: registry1.dso.mil/ironbank/opensource/thanos/thanos
+    from: kube-prometheus-stack values.yaml .thanosRuler.thanosRulerSpec.image.tag | sub("-distroless$"; "")
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.prometheusOperator.thanosImage.tag
+      - $.upstream.thanosRuler.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml
+  ubi9-minimal:
+    image: registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal
+    track: ^9
+    tagfilter: ^\d+\.\d+$
+    keys:
+      core/monitoring/chart/values.yaml:
+      - $.upstream.grafana.initChownData.image.tag
+    refs:
+    - core/monitoring/chart/Chart.yaml

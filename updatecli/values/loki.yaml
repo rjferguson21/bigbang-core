@@ -1,0 +1,92 @@
+name: loki
+charts:
+  loki:
+    repo: https://grafana.github.io/helm-charts
+    name: loki
+    versions: ^6
+    targets:
+    - file: core/loki/chart/Chart.yaml
+      dependency: 0
+images:
+  base:
+    image: registry1.dso.mil/ironbank/big-bang/base
+    track: ^2
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys: {}
+    refs:
+    - core/loki/chart/values.yaml
+  loki-canary:
+    image: registry1.dso.mil/ironbank/bigbang/grafana/loki-canary
+    track: ^3
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.lokiCanary.image.tag
+    refs: []
+  loki-helm-test:
+    image: registry1.dso.mil/ironbank/bigbang/grafana/loki-helm-test
+    track: ^0
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.test.image.tag
+    refs: []
+  grafana-enterprise-logs:
+    image: registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs
+    track: ^3
+    tagfilter: ^v\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.enterprise.image.tag
+    refs:
+    - core/loki/chart/Chart.yaml
+  enterprise-logs-provisioner:
+    image: registry1.dso.mil/ironbank/ironbank/opensource/grafana/enterprise-logs-provisioner
+    track: ^3
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.enterprise.provisioner.image.tag
+    refs: []
+  loki:
+    image: registry1.dso.mil/ironbank/opensource/grafana/loki
+    track: ^3
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.loki.image.tag
+    refs:
+    - core/loki/chart/Chart.yaml
+  kubectl:
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl
+    track: ^1
+    tagfilter: ^v\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.kubectlImage.tag
+    refs:
+    - core/loki/chart/Chart.yaml
+  memcached:
+    image: registry1.dso.mil/ironbank/opensource/memcached/memcached
+    track: ^1
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.memcached.image.tag
+    refs: []
+  nginx:
+    image: registry1.dso.mil/ironbank/opensource/nginx/nginx
+    track: ^1
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.gateway.image.tag
+    refs: []
+  memcached-exporter:
+    image: registry1.dso.mil/ironbank/opensource/prometheus/memcached-exporter
+    track: ^0
+    tagfilter: ^v\d+\.\d+\.\d+$
+    keys:
+      core/loki/chart/values.yaml:
+      - $.upstream.memcachedExporter.image.tag
+    refs: []

@@ -1,0 +1,64 @@
+name: grafana
+charts:
+  grafana:
+    repo: https://grafana-community.github.io/helm-charts
+    name: grafana
+    versions: ^13
+    targets:
+    - file: core/grafana/chart/Chart.yaml
+      dependency: 0
+images:
+  base:
+    image: registry1.dso.mil/ironbank/big-bang/base
+    track: ^2
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/grafana/chart/values.yaml:
+      - $.autoRollingUpgrade.image.tag
+      - $.upstream.downloadDashboardsImage.tag
+    refs:
+    - core/grafana/chart/Chart.yaml
+  grafana-plugins:
+    image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins
+    from: grafana Chart.yaml .appVersion
+    keys:
+      core/grafana/chart/values.yaml:
+      - $.upstream.image.tag
+    refs:
+    - core/grafana/chart/Chart.yaml
+  k8s-sidecar:
+    image: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar
+    track: ^2
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/grafana/chart/values.yaml:
+      - $.upstream.sidecar.image.tag
+    refs:
+    - core/grafana/chart/Chart.yaml
+  bats:
+    image: registry1.dso.mil/ironbank/opensource/bats/bats
+    track: ^1
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/grafana/chart/values.yaml:
+      - $.upstream.testFramework.image.tag
+    refs:
+    - core/grafana/chart/Chart.yaml
+  grafana-image-renderer:
+    image: registry1.dso.mil/ironbank/opensource/grafana/grafana-image-renderer
+    track: ^5
+    tagfilter: ^v\d+\.\d+\.\d+$
+    keys:
+      core/grafana/chart/values.yaml:
+      - $.upstream.imageRenderer.image.tag
+    refs:
+    - core/grafana/chart/Chart.yaml
+  ubi9-minimal:
+    image: registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal
+    track: ^9
+    tagfilter: ^\d+\.\d+$
+    keys:
+      core/grafana/chart/values.yaml:
+      - $.upstream.initChownData.image.tag
+    refs:
+    - core/grafana/chart/Chart.yaml

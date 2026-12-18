@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Finish a Renovate branch the way package changes are made by hand.
+"""Finish an updatecli branch the way package changes are made by hand.
 
-For every chart whose Chart.yaml or values.yaml Renovate changed: bump the
+For every chart whose Chart.yaml or values.yaml updatecli changed: bump the
 chart version (`<upstream>-bb.0` when the upstream subchart or appVersion moved,
 otherwise `-bb.N+1`), re-vendor subcharts, refresh the Gateway API CRDs, add a
 CHANGELOG entry, and rebuild zarf/zarf.yaml's image list. An operator bump
@@ -11,7 +11,7 @@ regenerated separately (`task readme`).
 Everything is derived from the base branch, so re-running on a finalized
 branch changes nothing.
 
-Usage: renovate_finalize.py [BASE]   (default: origin/main)
+Usage: finalize_update.py [BASE]   (default: origin/main)
 """
 
 import datetime

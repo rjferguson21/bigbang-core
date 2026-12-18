@@ -1,0 +1,17 @@
+name: kyverno-policies
+charts: {}
+images:
+  devops-tester:
+    image: registry1.dso.mil/ironbank/big-bang/devops-tester
+    track: ^1
+    tagfilter: ^\d+\.\d+$
+    keys: {}
+    refs:
+    - core/kyverno-policies/chart/values.yaml
+  kubectl:
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl
+    track: ^1
+    tagfilter: ^v\d+\.\d+$
+    keys: {}
+    refs:
+    - core/kyverno-policies/chart/Chart.yaml

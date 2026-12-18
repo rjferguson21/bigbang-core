@@ -1,0 +1,143 @@
+# Dependencies outside the package charts (see docs/updatecli.md).
+#   updatecli diff --config updatecli/repo.yaml
+{{- $github := env "GITHUB_TOKEN" }}
+{{- $token := or $github (env "UPDATECLI_GITHUB_TOKEN") }}
+{{- define "scm" }}
+{{- if env "GITHUB_TOKEN" }}
+{{- $repo := split "/" (requiredEnv "GITHUB_REPOSITORY") }}
+scms:
+  default:
+    kind: github
+    spec:
+      owner: "{{ $repo._0 }}"
+      repository: "{{ $repo._1 }}"
+      branch: main
+      token: "{{ env "GITHUB_TOKEN" }}"
+      username: updatecli
+      user: updatecli
+      email: updatecli@users.noreply.github.com
+      workingbranchseparator: /
+
+actions:
+  default:
+    kind: github/pullrequest
+    scmid: default
+    spec:
+      title: "{{ . }}"
+{{- end }}
+{{- end }}
+{{- define "scmid" }}
+{{- if env "GITHUB_TOKEN" }}
+    scmid: default
+{{- end }}
+{{- end }}
+
+name: bigbang-operator chart and image
+pipelineid: bigbang-operator
+{{ template "scm" "Update bigbang-operator" }}
+
+sources:
+  operator:
+    name: bigbang-operator chart version
+    kind: dockerimage
+    spec:
+      image: ghcr.io/rjferguson21/charts/bigbang-operator
+      versionfilter:
+        kind: semver
+
+conditions:
+  image:
+    name: operator image published with the same tag
+    kind: dockerimage
+    sourceid: operator
+    spec:
+      image: ghcr.io/rjferguson21/bigbang-operator
+
+targets:
+  core-values:
+    name: operator chart tag in core/values.yaml
+    kind: yaml
+    sourceid: operator
+{{- template "scmid" }}
+    spec:
+      file: core/values.yaml
+      key: $.packages.bigbang-operator.oci.tag
+  zarf:
+    name: operator chart and image in zarf/zarf.yaml
+    kind: file
+    sourceid: operator
+{{- template "scmid" }}
+    spec:
+      file: zarf/zarf.yaml
+      matchpattern: '(ghcr\.io/rjferguson21/(charts/)?bigbang-operator):\S+'
+      replacepattern: '${1}:{{ `{{ source "operator" }}` }}'
+---
+name: bb-k3d chart
+pipelineid: bb-k3d
+{{ template "scm" "Update bb-k3d" }}
+
+sources:
+  bb-k3d:
+    name: bb-k3d chart version
+    kind: dockerimage
+    spec:
+      image: ghcr.io/rjferguson21/bb-k3d
+      versionfilter:
+        kind: semver
+
+targets:
+  taskfile:
+    name: BB_K3D_CHART in Taskfile.yml
+    kind: file
+    sourceid: bb-k3d
+{{- template "scmid" }}
+    spec:
+      file: Taskfile.yml
+      matchpattern: '(BB_K3D_CHART: oci://ghcr\.io/rjferguson21/bb-k3d):\S+'
+      replacepattern: '${1}:{{ `{{ source "bb-k3d" }}` }}'
+---
+name: Gateway API CRDs
+pipelineid: gateway-api
+{{ template "scm" "Update gateway-api" }}
+
+sources:
+  gateway-api:
+    name: Gateway API release
+    kind: githubrelease
+    spec:
+      owner: kubernetes-sigs
+      repository: gateway-api
+      token: "{{ $token }}"
+      versionfilter:
+        kind: semver
+        pattern: "^1"
+    transformers:
+      - trimprefix: v
+
+targets:
+  app-version:
+    name: appVersion in core/gateway-api (finalize refreshes the CRDs)
+    kind: yaml
+    sourceid: gateway-api
+{{- template "scmid" }}
+    spec:
+      file: core/gateway-api/chart/Chart.yaml
+      key: $.appVersion
+---
+name: GitHub Actions
+pipelineid: github-actions
+{{ template "scm" "Update GitHub Actions" }}
+
+autodiscovery:
+{{- if $github }}
+  scmid: default
+  actionid: default
+{{- end }}
+  groupby: all
+  crawlers:
+    github/action:
+      digest: false
+      credentials:
+        github.com:
+          kind: github
+          token: "{{ $token }}"

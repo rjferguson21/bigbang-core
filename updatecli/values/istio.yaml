@@ -1,0 +1,57 @@
+name: istio
+charts:
+  istio:
+    repo: https://blob.istio.io/istio-release/charts
+    name: istiod
+    versions: ^1
+    targets:
+      - file: core/istio-cni/chart/Chart.yaml
+        dependency: 0
+      - file: core/istio-crds/chart/Chart.yaml
+        dependency: 0
+      - file: core/istiod/chart/Chart.yaml
+        dependency: 0
+      - file: core/istio-gateway/chart/Chart.yaml
+        dependency: 0
+      - file: core/ztunnel/chart/Chart.yaml
+        dependency: 0
+    followImage: pilot
+images:
+  pilot:
+    image: registry1.dso.mil/ironbank/opensource/istio/pilot
+    from: istio Chart.yaml .appVersion
+    keys:
+      core/istiod/chart/values.yaml:
+        - $.upstream.global.tag
+    refs:
+      - core/istiod/chart/Chart.yaml
+  proxyv2:
+    image: registry1.dso.mil/ironbank/opensource/istio/proxyv2
+    from: istio Chart.yaml .appVersion
+    keys: {}
+    refs:
+      - core/istiod/chart/Chart.yaml
+      - core/istio-gateway/chart/Chart.yaml
+  install-cni:
+    image: registry1.dso.mil/ironbank/opensource/istio/install-cni
+    from: istio Chart.yaml .appVersion
+    keys:
+      core/istio-cni/chart/values.yaml:
+        - $.upstream.global.tag
+    refs:
+      - core/istio-cni/chart/Chart.yaml
+  ztunnel:
+    image: registry1.dso.mil/ironbank/opensource/istio/ztunnel
+    from: istio Chart.yaml .appVersion
+    keys:
+      core/ztunnel/chart/values.yaml:
+        - $.upstream.tag
+    refs:
+      - core/ztunnel/chart/Chart.yaml
+  kubectl:
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl
+    track: ^1
+    tagfilter: ^v\d+\.\d+$
+    keys: {}
+    refs:
+      - core/istio-gateway/chart/Chart.yaml
