@@ -84,10 +84,10 @@ annotations:
       condition: upstream.grafana.enabled
       dependency: grafana
     - name: thanos
-      image: registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.41.0
+      image: registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.42.2
       condition: upstream.prometheusOperator.enabled
     - name: thanos-ruler
-      image: registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.41.0
+      image: registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.42.2
       condition: upstream.thanosRuler.enabled
 dependencies:
   - name: kube-prometheus-stack
