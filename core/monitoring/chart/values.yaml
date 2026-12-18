@@ -54,7 +54,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/big-bang/grafana/grafana-plugins
-      tag: 13.0.1
+      tag: 13.4.0
       pullSecrets:
         - private-registry
     containerSecurityContext:
