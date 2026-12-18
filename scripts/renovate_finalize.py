@@ -120,6 +120,14 @@ def finalize_chart(chart_dir, zarf):
     return True
 
 
+def replace_images(text, pairs):
+    """Swap whole image references only: `loki:3.7.1` must not match inside
+    `loki:3.7.11`, or re-runs keep appending to the tag."""
+    for old, new in pairs:
+        text = re.sub(rf"(?<![\w.:/@-]){re.escape(old)}(?![\w.:@-])", lambda _: new, text)
+    return text
+
+
 def operator_tag(text):
     m = re.search(r"url: oci://ghcr\.io/rjferguson21/charts/bigbang-operator\n\s+tag: (\S+)", text or "")
     return m.group(1) if m else None
@@ -145,10 +153,7 @@ def main():
     touched.append(finalize_core())
     if zarf:
         path = pathlib.Path("zarf/zarf.yaml")
-        text = path.read_text()
-        for old, new in zarf:
-            text = text.replace(old, new)
-        path.write_text(text)
+        path.write_text(replace_images(path.read_text(), zarf))
     if any(touched):
         print("charts changed; regenerate READMEs with `task readme`")
 
