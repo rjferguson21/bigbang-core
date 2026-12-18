@@ -29,7 +29,7 @@ annotations:
     - name: cleanup-controller
       image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/cleanup-controller:v1.19.1
     - name: kyvernocli
-      image: registry1.dso.mil/ironbank/opensource/kyverno/kyvernocli:v1.19.1
+      image: registry1.dso.mil/ironbank/opensource/kyverno/kyvernocli:v1.20.0
     - name: readiness-checker
       image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/readiness-checker:v1.20.0
 dependencies:
