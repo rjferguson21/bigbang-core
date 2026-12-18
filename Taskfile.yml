@@ -39,7 +39,7 @@ vars:
   GITEA_REPO_URL: http://gitea:3000/tester/bigbang-core.git
   # The bbtask bb-k3d chart: renders the k3d Simple config plus the bootstrap
   # manifests (MetalLB + Flux) that k3d injects into the k3s server.
-  BB_K3D_CHART: oci://ghcr.io/rjferguson21/bb-k3d:0.3.5
+  BB_K3D_CHART: oci://ghcr.io/rjferguson21/bb-k3d:0.5.0
   # true = no registry1 creds; render bb-k3d with its public-image values
   UPSTREAM_IMAGES: '{{.UPSTREAM_IMAGES | default "false"}}'
   # Host dir for the chart's volume mounts; reuses the Big Bang dev registry
