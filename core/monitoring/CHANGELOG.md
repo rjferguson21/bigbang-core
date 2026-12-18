@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [87.21.0-bb.0] (2026-12-18)
+
+### Changed
+
+- Update kube-prometheus-stack subchart from 87.10.1 to 87.21.0
+- Update prometheus-snmp-exporter subchart from 9.16.1 to 9.22.0
+- Update prometheus-blackbox-exporter subchart from 11.15.1 to 11.26.2
+- Update grafana image from `registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.0.1` to `registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.4.0`
+- Update init-chown-data image from `registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.8` to `registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.9`
+- Update k8s-sidecar image from `registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.8.1` to `registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.18.0`
+- Update kubectl image from `registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35.6` to `registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37.4`
+- Update prometheus image from `registry1.dso.mil/ironbank/opensource/prometheus/prometheus:v3.13.0` to `registry1.dso.mil/ironbank/opensource/prometheus/prometheus:v3.13.1`
+- Update prometheus-node-exporter image from `registry1.dso.mil/ironbank/opensource/prometheus/node-exporter:v1.11.1` to `registry1.dso.mil/ironbank/opensource/prometheus/node-exporter:v1.12.1`
+- Update prometheus-snmp-exporter image from `registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter:v0.30.1` to `registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter:v0.31.0`
+- Update prometheus-blackbox-exporter image from `registry1.dso.mil/ironbank/opensource/prometheus/blackbox_exporter:v0.28.0` to `registry1.dso.mil/ironbank/opensource/prometheus/blackbox_exporter:v0.29.1`
+- Update test-framework image from `registry1.dso.mil/ironbank/opensource/bats/bats:1.13.0` to `registry1.dso.mil/ironbank/opensource/bats/bats:1.14.0`
+- Update thanos image from `registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.41.0` to `registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.42.2`
+- Update thanos-ruler image from `registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.41.0` to `registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.42.2`
+
 ## [87.10.1-bb.11] (2026-12-18)
 
 ### Added
