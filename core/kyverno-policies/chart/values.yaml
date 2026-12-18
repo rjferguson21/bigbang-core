@@ -1162,7 +1162,7 @@ bbtests:
   legacyEnabled: true
   scripts:
     # VPol test scripts need kyverno, chainsaw, and jq — kubectl image lacks them
-    image: registry1.dso.mil/ironbank/big-bang/devops-tester:1.1
+    image: registry1.dso.mil/ironbank/big-bang/devops-tester:1.4
     permissions:
       apiGroups:
         - ""
