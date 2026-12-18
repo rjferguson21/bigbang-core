@@ -293,7 +293,7 @@ upstream:
   memcached:
     image:
       repository: registry1.dso.mil/ironbank/opensource/memcached/memcached
-      tag: 1.6.41
+      tag: 1.6.47
     containerSecurityContext:
       fsGroup: 10001
       runAsGroup: 10001
