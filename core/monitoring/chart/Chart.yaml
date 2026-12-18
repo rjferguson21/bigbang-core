@@ -72,7 +72,7 @@ annotations:
       condition: nodeExporter.enabled
       dependency: prometheus-node-exporter
     - name: prometheus-snmp-exporter
-      image: registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter:v0.30.1
+      image: registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter:v0.31.0
       condition: snmpExporter.enabled
       dependency: prometheus-snmp-exporter
     - name: prometheus-blackbox-exporter
