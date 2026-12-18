@@ -15,5 +15,6 @@ To stand up a cluster in one command, see the
 - [Architecture](architecture.md) — how the operator, core chart and packages fit together
 - [Dev workflow](dev-workflow.md) — the Taskfile harness, cluster lifecycle and profiles
 - [CI](ci.md) — what the GitHub Actions pipeline does
+- [Dependency updates](renovate.md) — Renovate and the finalize workflow
 - [Testing](testing.md) — the shared Playwright end-to-end suite
 - [Packages](packages.md) — the app and core package list
