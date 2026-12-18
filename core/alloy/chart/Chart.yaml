@@ -11,11 +11,11 @@ annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   helm.sh/images: |
     - name: alloy
-      image: registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.18.0
+      image: registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.23.0
     - name: alloy-operator
-      image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.11.0
+      image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.17.0
     - name: prometheus-config-reloader
-      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.92.1
+      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.96.0
     - name: helm-chart-toolbox-kubectl
       image: registry1.dso.mil/ironbank/opensource/grafana/helm-chart-toolbox-kubectl:1.0
     - name: bb-alloy-upgrade
@@ -25,6 +25,6 @@ annotations:
     - [and Grafana Alloy's release notes here](https://grafana.com/docs/alloy/latest/release-notes/)
 dependencies:
   - name: k8s-monitoring
-    version: "4.3.1"
+    version: "4.6.4"
     repository: https://grafana.github.io/helm-charts
     alias: upstream
