@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [13.7.0-bb.0] (2026-12-18)
+
+### Changed
+
+- Update grafana subchart from 13.2.5 to 13.7.0
+- Update grafana image from `registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.2.1` to `registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.4.0`
+- Update k8s-sidecar image from `registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.11.2` to `registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.18.0`
+- Update init-chown-data image from `registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.8` to `registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.9`
+- Update image-renderer image from `registry1.dso.mil/ironbank/opensource/grafana/grafana-image-renderer:v5.12.3` to `registry1.dso.mil/ironbank/opensource/grafana/grafana-image-renderer:v5.12.15`
+
 ## [13.2.5-bb.4] (2026-10-15)
 
 ### Changed
