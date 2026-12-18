@@ -225,7 +225,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/prometheus/node-exporter
-      tag: v1.11.1
+      tag: v1.12.1
       imagePullSecrets:
         - name: private-registry
       distroless: false
