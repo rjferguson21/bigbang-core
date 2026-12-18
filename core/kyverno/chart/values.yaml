@@ -343,6 +343,6 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/kyverno/kyverno/readiness-checker
-      tag: 'v1.19.1'
+      tag: v1.20.0
     imagePullSecrets:
       - name: private-registry
