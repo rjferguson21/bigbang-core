@@ -1,6 +1,6 @@
 dependencies:
 - name: base
   repository: https://blob.istio.io/istio-release/charts
-  version: 1.32.1
-digest: sha256:60df8d1a2abd9ad453389a8f644b40569ece59870e65ec2ed76d96315778fb1c
-generated: "2026-12-18T21:17:03.526560659Z"
+  version: 1.30.4
+digest: sha256:54d160be70fe2ef9bc13cd02a614528abdb8ba13eceacfe1804c0bb837bb8b82
+generated: "2026-09-24T14:05:32.236424601-05:00"

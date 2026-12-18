@@ -51,12 +51,13 @@ components:
       - registry1.dso.mil/ironbank/opensource/grafana/helm-chart-toolbox-kubectl:1.0
       - registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.1
       - registry1.dso.mil/ironbank/opensource/ingress-nginx/kube-webhook-certgen:v1.6.9
-      - registry1.dso.mil/ironbank/opensource/istio/install-cni:1.32.1
-      - registry1.dso.mil/ironbank/opensource/istio/pilot:1.32.1
-      - registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.32.1
-      - registry1.dso.mil/ironbank/opensource/istio/ztunnel:1.32.1
+      - registry1.dso.mil/ironbank/opensource/istio/install-cni:1.30.4
+      - registry1.dso.mil/ironbank/opensource/istio/pilot:1.30.4
+      - registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.30.4
+      - registry1.dso.mil/ironbank/opensource/istio/ztunnel:1.30.4
       - registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics:v2.19.1
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.6
+      - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35.6
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37
       - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/background-controller:v1.20.0
