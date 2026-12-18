@@ -15,7 +15,7 @@ annotations:
     - name: alloy-operator
       image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.17.0
     - name: prometheus-config-reloader
-      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.92.1
+      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.96.0
     - name: helm-chart-toolbox-kubectl
       image: registry1.dso.mil/ironbank/opensource/grafana/helm-chart-toolbox-kubectl:1.0
     - name: bb-alloy-upgrade
