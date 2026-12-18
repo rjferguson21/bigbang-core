@@ -23,7 +23,7 @@ annotations:
     - name: kubectl
       image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37
     - name: reports-controller
-      image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/reports-controller:v1.19.1
+      image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/reports-controller:v1.20.0
     - name: background-controller
       image: registry1.dso.mil/ironbank/opensource/kyverno/kyverno/background-controller:v1.19.1
     - name: cleanup-controller
