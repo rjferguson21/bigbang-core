@@ -59,13 +59,13 @@ components:
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.6
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35.6
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37
-      - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/background-controller:v1.19.1
-      - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/cleanup-controller:v1.19.1
-      - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/readiness-checker:v1.19.1
-      - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/reports-controller:v1.19.1
-      - registry1.dso.mil/ironbank/opensource/kyverno/kyvernocli:v1.19.1
-      - registry1.dso.mil/ironbank/opensource/kyverno/kyvernopre:v1.19.1
-      - registry1.dso.mil/ironbank/opensource/kyverno:v1.19.1
+      - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/background-controller:v1.20.0
+      - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/cleanup-controller:v1.20.0
+      - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/readiness-checker:v1.20.0
+      - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/reports-controller:v1.20.0
+      - registry1.dso.mil/ironbank/opensource/kyverno/kyvernocli:v1.20.0
+      - registry1.dso.mil/ironbank/opensource/kyverno/kyvernopre:v1.20.0
+      - registry1.dso.mil/ironbank/opensource/kyverno:v1.20.0
       - registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.92.1
       - registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.96.0
       - registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator:v0.92.1
