@@ -1,8 +1,7 @@
 name: updatecli
 
-# Packages whose images must match their upstream chart release (see
-# docs/renovate.md): one PR per updatecli/values/<package>.yaml, opened only
-# when Iron Bank has every image that release expects.
+# Dependency updates (docs/updatecli.md): one PR per package values file in
+# updatecli/values/, plus the repo-level pipelines in updatecli/repo.yaml.
 on:
   schedule:
     - cron: '0 6 * * 1'
@@ -14,7 +13,7 @@ concurrency:
 jobs:
   updatecli:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -33,13 +32,17 @@ jobs:
 
       - name: Apply
         env:
-          # The PAT so updatecli's pushes trigger CI and renovate-finalize.
+          # A PAT (the secret predates updatecli) so updatecli's pushes trigger
+          # CI and update-finalize.
           GITHUB_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
           REGISTRY1_USERNAME: ${{ secrets.REGISTRY1_USERNAME }}
           REGISTRY1_PASSWORD: ${{ secrets.REGISTRY1_PASSWORD }}
         run: |
+          # A registry request can stall without timing out; bound each run so
+          # one stuck pipeline doesn't hold up the rest.
           status=0
           for values in updatecli/values/*.yaml; do
-            updatecli apply --config updatecli/coupled.yaml --values "$values" || status=1
+            timeout 10m updatecli apply --config updatecli/package.yaml --values "$values" || status=1
           done
+          timeout 10m updatecli apply --config updatecli/repo.yaml || status=1
           exit $status

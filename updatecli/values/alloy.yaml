@@ -1,0 +1,54 @@
+name: alloy
+charts:
+  k8s-monitoring:
+    repo: https://grafana.github.io/helm-charts
+    name: k8s-monitoring
+    versions: ^4
+    targets:
+    - file: core/alloy/chart/Chart.yaml
+      dependency: 0
+images:
+  base:
+    image: registry1.dso.mil/ironbank/big-bang/base
+    track: ^2
+    tagfilter: ^\d+\.\d+\.\d+$
+    keys:
+      core/alloy/chart/values.yaml:
+      - $.autoRollingUpgrade.image.tag
+    refs:
+    - core/alloy/chart/Chart.yaml
+  alloy:
+    image: registry1.dso.mil/ironbank/opensource/grafana/alloy
+    track: ^1
+    tagfilter: ^v\d+\.\d+\.\d+$
+    keys:
+      core/alloy/chart/values.yaml:
+      - $.upstream.collectorCommon.alloy.image.tag
+    refs:
+    - core/alloy/chart/Chart.yaml
+  alloy-operator:
+    image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator
+    from: k8s-monitoring charts/alloy-operator/Chart.yaml .appVersion
+    keys:
+      core/alloy/chart/values.yaml:
+      - $.upstream.alloy-operator.image.tag
+    refs:
+    - core/alloy/chart/Chart.yaml
+  helm-chart-toolbox-kubectl:
+    image: registry1.dso.mil/ironbank/opensource/grafana/helm-chart-toolbox-kubectl
+    track: ^1
+    tagfilter: ^\d+\.\d+$
+    keys:
+      core/alloy/chart/values.yaml:
+      - $.upstream.alloy-operator.waitForAlloyRemoval.image.tag
+    refs:
+    - core/alloy/chart/Chart.yaml
+  prometheus-config-reloader:
+    image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader
+    track: ^0
+    tagfilter: ^v\d+\.\d+\.\d+$
+    keys:
+      core/alloy/chart/values.yaml:
+      - $.upstream.collectorCommon.alloy.configReloader.image.tag
+    refs:
+    - core/alloy/chart/Chart.yaml

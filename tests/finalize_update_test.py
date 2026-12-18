@@ -1,10 +1,10 @@
-"""scripts/renovate_finalize.py checks: python3 -m unittest discover -s tests -p '*_test.py'."""
+"""scripts/finalize_update.py checks: python3 -m unittest discover -s tests -p '*_test.py'."""
 from pathlib import Path
 import importlib.util
 import unittest
 
 spec = importlib.util.spec_from_file_location(
-    "renovate_finalize", Path(__file__).resolve().parents[1] / "scripts" / "renovate_finalize.py"
+    "finalize_update", Path(__file__).resolve().parents[1] / "scripts" / "finalize_update.py"
 )
 finalize = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(finalize)
