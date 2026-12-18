@@ -49,7 +49,7 @@ annotations:
       condition: upstream.grafana.enabled
       dependency: grafana
     - name: kubectl
-      image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35.6
+      image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37.4
       condition: upstream.prometheusOperator.enabled
     - name: kube-state-metrics
       image: registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics:v2.19.1
