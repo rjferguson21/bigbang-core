@@ -11,7 +11,7 @@ annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   helm.sh/images: |
     - name: alloy
-      image: registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.18.0
+      image: registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.23.0
     - name: alloy-operator
       image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.17.0
     - name: prometheus-config-reloader
