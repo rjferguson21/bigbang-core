@@ -77,7 +77,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/grafana/loki
-      tag: 3.7.1
+      tag: 3.7.11
     auth_enabled: false
     limits_config:
       discover_service_name: []
