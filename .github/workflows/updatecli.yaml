@@ -1,0 +1,45 @@
+name: updatecli
+
+# Packages whose images must match their upstream chart release (see
+# docs/renovate.md): one PR per updatecli/values/<package>.yaml, opened only
+# when Iron Bank has every image that release expects.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: updatecli
+
+jobs:
+  updatecli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.3.0
+
+      - name: Install updatecli
+        uses: updatecli/updatecli-action@v3.12.0
+        with:
+          version: v0.126.0
+
+      - name: Apply
+        env:
+          # The PAT so updatecli's pushes trigger CI and renovate-finalize.
+          GITHUB_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          REGISTRY1_USERNAME: ${{ secrets.REGISTRY1_USERNAME }}
+          REGISTRY1_PASSWORD: ${{ secrets.REGISTRY1_PASSWORD }}
+        run: |
+          status=0
+          for values in updatecli/values/*.yaml; do
+            updatecli apply --config updatecli/coupled.yaml --values "$values" || status=1
+          done
+          exit $status
