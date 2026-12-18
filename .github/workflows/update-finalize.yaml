@@ -20,7 +20,7 @@ jobs:
     steps:
       # The PAT makes the pushed commit trigger CI, which GITHUB_TOKEN pushes don't.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.head_ref }}
           fetch-depth: 0
