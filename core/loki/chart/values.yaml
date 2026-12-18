@@ -77,7 +77,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/grafana/loki
-      tag: 3.7.1
+      tag: 3.7.11
     auth_enabled: false
     limits_config:
       discover_service_name: []
@@ -147,7 +147,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/grafana/grafana-enterprise-logs
-      tag: v3.6.5
+      tag: v3.6.21
     tokengen:
       enabled: true
       targetModule: tokengen
@@ -176,11 +176,11 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/ironbank/opensource/grafana/enterprise-logs-provisioner
-        tag: 3.6.5
+        tag: 3.6.21
   kubectlImage:
     registry: registry1.dso.mil
     repository: ironbank/opensource/kubernetes/kubectl
-    tag: v1.34.6
+    tag: v1.37.4
     digest: null
     pullPolicy: IfNotPresent
   test:
@@ -195,7 +195,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/bigbang/grafana/loki-canary
-      tag: 3.7.1
+      tag: 3.7.11
   serviceAccount:
     automountServiceAccountToken: false
   gateway:
@@ -203,7 +203,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/nginx/nginx
-      tag: 1.30.0
+      tag: 1.31.11
     nginxConfig:
       file: |
         {{- include "loki.nginxFile" . | indent 2 -}}
@@ -293,7 +293,7 @@ upstream:
   memcached:
     image:
       repository: registry1.dso.mil/ironbank/opensource/memcached/memcached
-      tag: 1.6.41
+      tag: 1.6.47
     containerSecurityContext:
       fsGroup: 10001
       runAsGroup: 10001
@@ -303,7 +303,7 @@ upstream:
     enabled: false
     image:
       repository: registry1.dso.mil/ironbank/opensource/prometheus/memcached-exporter
-      tag: v0.15.3
+      tag: v0.18.0
     containerSecurityContext:
       fsGroup: 10001
       runAsGroup: 10001

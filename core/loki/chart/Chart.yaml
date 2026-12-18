@@ -3,7 +3,7 @@ name: loki
 description: Helm chart for Grafana Loki wrapping the upstream chart. This variant delegates Istio and NetworkPolicy configuration to the Big Bang operator via a Package CR instead of bb-common.
 type: application
 appVersion: 3.7.1
-version: 6.55.0-bb.5
+version: 6.55.0-bb.6
 home: https://grafana.github.io/helm-charts
 sources:
   - https://github.com/grafana/loki
@@ -24,9 +24,9 @@ annotations:
     - [Find upstream application's release notes and CHANGELOG here](https://grafana.com/docs/loki/latest/release-notes/)
   helm.sh/images: |
     - name: loki
-      image: registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.1
+      image: registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.11
     - name: kubectl
-      image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.6
+      image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37.4
     - name: grafana-enterprise-logs
-      image: registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs:v3.6.5
+      image: registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs:v3.6.21
       condition: upstream.enterprise.enabled
