@@ -341,7 +341,7 @@ upstream:
     kubectlImage:
       registry: registry1.dso.mil
       repository: ironbank/opensource/kubernetes/kubectl
-      tag: v1.35.6
+      tag: v1.37.4
       sha: ""
       pullPolicy: IfNotPresent
   ## Deploy a Prometheus instance
