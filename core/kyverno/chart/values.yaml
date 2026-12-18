@@ -192,7 +192,7 @@ upstream:
       image:
         defaultRegistry: registry1.dso.mil
         repository: ironbank/opensource/kyverno
-        tag: 'v1.19.1'
+        tag: v1.20.0
       resources:
         limits:
           cpu: 500m
