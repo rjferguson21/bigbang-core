@@ -123,7 +123,9 @@ jobs:
             echo "--- logs $p"; kubectl -n "$ns" logs "$name" --all-containers --tail=50 || true
           done
           echo "=== istio-cni / ztunnel logs ==="
-          kubectl -n istio-system logs -l k8s-app=istio-cni-node --tail=50 || true
+          for p in $(kubectl -n istio-system get pods -l k8s-app=istio-cni-node -o name); do
+            echo "--- $p"; kubectl -n istio-system logs "$p" --all-containers || true
+          done
           kubectl -n istio-system logs -l app=ztunnel --tail=50 || true
           echo "=== Warning events ==="
           kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -60 || true
