@@ -6,7 +6,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-
 jobs:
   core-minimal:
     name: k3d cluster + core-minimal (ambient) + kiali (upstream images)
@@ -20,7 +19,7 @@ jobs:
       K3D_VOLUME_DIR: ${{ github.workspace }}/.k3d
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Install Task
         uses: go-task/setup-task@v1
