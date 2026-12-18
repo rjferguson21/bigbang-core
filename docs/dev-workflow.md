@@ -89,3 +89,29 @@ task package:deploy PKG=<name> RELEASE=<release> NS=<ns>
 requirement and renders the cluster with the bb-k3d chart's public-image
 values; on `package:deploy` it adds `dev/values/upstream/<PKG>.yaml` when
 one exists (kiali so far).
+
+## Egress testing
+
+With core deployed using `dev/values/egress-gateway.yaml`:
+
+- `task egress:test` checks waypoint enforcement against public internet hosts.
+- `task ext:up` runs stand-in external services (the pipeline-templates CI
+  dependency stack: postgres, garage S3, valkey) on the cluster network and
+  adds an in-cluster DNS zone for them (`postgres.ext.test:5432`,
+  `s3.ext.test:3900`, `redis.ext.test:6379`, password `ci-only-password`), so
+  ServiceEntries name them like real external hosts. They run outside the
+  mesh on private IPs, like managed cloud services in a VPC. `task ext:down`
+  removes them.
+- `dev/values/external-deps.yaml` points core packages at those services
+  with outbound routes for each: loki stores to `s3.ext.test`, grafana uses
+  `postgres.ext.test` for its database and `redis.ext.test` for its cache.
+  Combine it with `egress-gateway.yaml` (after `task ext:up`):
+
+  ```bash
+  task core:deploy CORE_VALUES=dev/values/egress-gateway.yaml,dev/values/external-deps.yaml
+  ```
+- `task egress:ext:test` runs a matrix against those services from two
+  ambient Packages, classifying each connection as through the waypoint,
+  refused by it, blocked by NetworkPolicy, or direct (a NetworkPolicy allow
+  that bypasses the waypoint) using the waypoint's RBAC counters. Its
+  shared-host cases need operator 0.8.0 or newer.

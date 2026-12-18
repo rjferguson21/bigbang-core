@@ -93,7 +93,7 @@ packages:
     namespace: bigbang-operator
     oci:
       url: oci://ghcr.io/rjferguson21/charts/bigbang-operator
-      tag: 0.7.0
+      tag: 0.8.0
     wave: 0
     values:
       # Shared egress/ingress definitions every Package can reference via

@@ -70,8 +70,12 @@ the internet directly (the shared `sso`/`storage-subnets` definitions are
 `0.0.0.0/0`, and several packages ship broad egress rules) is a path around
 it. Tighten those before relying on the waypoint for enforcement.
 
-A waypoint keeps one ServiceEntry per hostname, so two Packages declaring the
-same external host conflict; the operator doesn't merge them yet.
+A waypoint keeps one ServiceEntry per hostname, so the operator renders bound
+routes cluster-wide in the waypoint namespace: one ServiceEntry per host with
+every Package's ports, and one AuthorizationPolicy per route. Packages that
+disagree on a shared host's protocol, location or resolution fail with
+`EgressConflict`. Before operator 0.8.0 each Package had its own ServiceEntry
+and only one Package per host could reach it.
 
 ## Shared ingress configuration
 

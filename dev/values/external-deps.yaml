@@ -1,0 +1,52 @@
+# Points core packages at the `task ext:up` stand-in external services and
+# declares the outbound routes they need. Use with egress-gateway.yaml so the
+# routes go through the egress waypoint.
+packages:
+  loki:
+    values:
+      upstream:
+        loki:
+          storage:
+            type: s3
+            s3:
+              endpoint: s3.ext.test:3900
+              region: garage
+              accessKeyId: GKbb0000000000000000000000
+              secretAccessKey: bb00000000000000000000000000000000000000000000000000000000000000
+              s3ForcePathStyle: true
+              insecure: true
+      bigbangPackage:
+        routes:
+          outbound:
+            object-storage:
+              enabled: true
+              hosts: [s3.ext.test]
+              ports:
+                - {number: 3900, name: http, protocol: HTTP}
+  grafana:
+    values:
+      upstream:
+        grafana.ini:
+          database:
+            type: postgres
+            host: postgres.ext.test:5432
+            name: grafana
+            user: ci
+            password: ci-only-password
+            ssl_mode: disable
+          remote_cache:
+            type: redis
+            connstr: addr=redis.ext.test:6379,password=ci-only-password,ssl=false
+      bigbangPackage:
+        routes:
+          outbound:
+            database:
+              enabled: true
+              hosts: [postgres.ext.test]
+              ports:
+                - {number: 5432, name: tcp, protocol: TCP}
+            cache:
+              enabled: true
+              hosts: [redis.ext.test]
+              ports:
+                - {number: 6379, name: tcp, protocol: TCP}

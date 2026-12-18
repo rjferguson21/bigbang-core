@@ -49,8 +49,13 @@ vars:
   # absent the cert is downloaded from the umbrella repo instead
   BIGBANG_REPO: /home/rob/bb/bigbang
   BIGBANG_CERTS_URL: https://repo1.dso.mil/big-bang/bigbang/-/raw/master/chart/ingress-certs.yaml
-  # pipeline-templates checkout — provides the CI dependency stack (gitlab:deps)
+  # pipeline-templates checkout — provides the CI dependency stack (gitlab:deps, ext:up)
   PIPELINE_TEMPLATES_REPO: /home/rob/bb/pipeline-templates
+  # The dependency stack's containers get .10 (postgres), .11 (garage), .12 (valkey)
+  DEPS_SUBNET: 172.28.250.0/24
+  # In-cluster DNS zone for the dependency stack (ext:up), so ServiceEntries can
+  # name them like real external hosts
+  EXT_DOMAIN: ext.test
 
 tasks:
   default:
@@ -158,7 +163,7 @@ tasks:
     desc: "Stand up gitlab's external services (postgres/garage/valkey on the cluster network, via the CI dependency stack) and create the connection secrets the umbrella normally renders"
     cmds:
       - |
-        CI_DEPENDENCY_NETWORK=k3d-{{.CLUSTER}} K3D_DOCKER_SUBNET=172.28.250.0/24 \
+        CI_DEPENDENCY_NETWORK=k3d-{{.CLUSTER}} K3D_DOCKER_SUBNET={{.DEPS_SUBNET}} \
         CI_POSTGRES_DATABASES=gitlabhq_production \
         CI_GARAGE_BUCKETS=ci-gitlab-registry,ci-gitlab-lfs,ci-gitlab-artifacts,ci-gitlab-uploads,ci-gitlab-packages,ci-gitlab-mr-diffs,ci-gitlab-terraform-state,ci-gitlab-dependency-proxy,ci-gitlab-pseudo,ci-gitlab-backup,ci-gitlab-backup-tmp \
         {{.PIPELINE_TEMPLATES_REPO}}/ci/dependencies/manage.sh up
@@ -559,6 +564,204 @@ tasks:
         code=$(probe {{.UNBOUND_HOST}}); echo "unbound           {{.UNBOUND_HOST}}: $code"
         [ "$code" = "000" ] || { echo "FAIL: expected NetworkPolicy to block direct egress"; fail=1; }
         [ "$fail" = 0 ] && echo "PASS: egress waypoint enforcement"
+        exit $fail
+
+  ext:up:
+    desc: "Stand up stand-in external services (the CI dependency stack: postgres, garage S3, valkey) on the cluster network, resolvable in-cluster as postgres/s3/redis.{{.EXT_DOMAIN}}"
+    vars:
+      PREFIX: '{{.DEPS_SUBNET | splitList "." | initial | join "."}}'
+    cmds:
+      - |
+        # databases/buckets for egress:ext:test and dev/values/external-deps.yaml
+        CI_DEPENDENCY_NETWORK=k3d-{{.CLUSTER}} K3D_DOCKER_SUBNET={{.DEPS_SUBNET}} \
+        CI_POSTGRES_DATABASES=ci,grafana CI_GARAGE_BUCKETS=egress-test,loki,loki-admin \
+        {{.PIPELINE_TEMPLATES_REPO}}/ci/dependencies/manage.sh up >/dev/null
+      - |
+        set -e
+        k="kubectl --context {{.CTX}} -n kube-system"
+        # k3s CoreDNS imports coredns-custom/*.server; only our key is touched
+        $k create configmap coredns-custom 2>/dev/null || true
+        $k patch configmap coredns-custom --type merge -p "$(yq -n -o json '.data["ext.server"] = strenv(ZONE)')"
+        $k rollout restart deployment/coredns
+        $k rollout status deployment/coredns --timeout=120s
+      - echo "postgres.{{.EXT_DOMAIN}}:5432 s3.{{.EXT_DOMAIN}}:3900 redis.{{.EXT_DOMAIN}}:6379 (password ci-only-password)"
+    env:
+      ZONE: |
+        {{.EXT_DOMAIN}}:53 {
+            errors
+            hosts {
+                {{.PREFIX}}.10 postgres.{{.EXT_DOMAIN}}
+                {{.PREFIX}}.11 s3.{{.EXT_DOMAIN}}
+                {{.PREFIX}}.12 redis.{{.EXT_DOMAIN}}
+            }
+        }
+
+  ext:down:
+    desc: "Remove the stand-in external services and their DNS zone (data volumes are kept; see gitlab:deps:reset)"
+    cmds:
+      - CI_DEPENDENCY_NETWORK=k3d-{{.CLUSTER}} {{.PIPELINE_TEMPLATES_REPO}}/ci/dependencies/manage.sh down
+      - |
+        k="kubectl --context {{.CTX}} -n kube-system"
+        $k patch configmap coredns-custom --type json -p '[{"op":"remove","path":"/data/ext.server"}]' 2>/dev/null || true
+        $k rollout restart deployment/coredns
+
+  egress:ext:test:
+    desc: "Egress matrix against the ext:up services (core deployed with istio.egressGateway.enabled): bound, refused, unbound, shared-host and NetworkPolicy-bypass cases, each checked against the waypoint's RBAC counters"
+    vars:
+      PREFIX: '{{.DEPS_SUBNET | splitList "." | initial | join "."}}'
+      PG_IMAGE: registry1.dso.mil/ironbank/opensource/postgres/postgresql:18.6
+      VALKEY_IMAGE: registry1.dso.mil/ironbank/afdco/valkey/valkey:9.0.4
+      CURL_IMAGE: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35
+    cmds:
+      - |
+        set -eo pipefail
+        k="kubectl --context {{.CTX}}"
+        D={{.EXT_DOMAIN}}
+        containers=$(for c in curl:{{.CURL_IMAGE}} psql:{{.PG_IMAGE}} valkey:{{.VALKEY_IMAGE}}; do cat <<EOF
+            - name: ${c%%:*}
+              image: ${c#*:}
+              command: [sleep, "3600"]
+              env:
+                - {name: HOME, value: /tmp}
+                - {name: PGPASSWORD, value: ci-only-password}
+                - {name: PGCONNECT_TIMEOUT, value: "10"}
+              volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                limits: {cpu: 100m, memory: 64Mi}
+                requests: {cpu: 100m, memory: 64Mi}
+        EOF
+        done)
+        client() {
+          cat <<EOF
+        apiVersion: v1
+        kind: Pod
+        metadata:
+          name: client
+          namespace: $1
+          labels:
+            app.kubernetes.io/name: client
+        spec:
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: tmp
+              emptyDir: {}
+          containers:
+        $containers
+        EOF
+        }
+        for ns in egress-ext-a egress-ext-b; do
+          $k create namespace $ns --dry-run=client -o yaml | $k apply -f -
+          $k label namespace $ns istio.io/dataplane-mode=ambient --overwrite
+        done
+        cat <<EOF | $k apply -f -
+        apiVersion: bigbang.dev/v1alpha1
+        kind: Package
+        metadata:
+          name: egress-ext-a
+          namespace: egress-ext-a
+        spec:
+          istio: {enabled: true, ambient: {enabled: true}}
+          networkPolicies: {enabled: true}
+          routes:
+            outbound:
+              s3:
+                enabled: true
+                hosts: [s3.$D]
+                ports: [{number: 3900, name: http, protocol: HTTP}]
+              # the waypoint admits egress-ext-b here, not this namespace
+              redis:
+                enabled: true
+                hosts: [redis.$D]
+                ports: [{number: 6379, name: tcp, protocol: TCP}]
+                from: [{source: {namespaces: [egress-ext-b]}}]
+              postgres:
+                enabled: true
+                hosts: [postgres.$D]
+                ports: [{number: 5432, name: tcp, protocol: TCP}]
+        ---
+        apiVersion: bigbang.dev/v1alpha1
+        kind: Package
+        metadata:
+          name: egress-ext-b
+          namespace: egress-ext-b
+        spec:
+          istio: {enabled: true, ambient: {enabled: true}}
+          networkPolicies:
+            enabled: true
+            egress:
+              from:
+                # a broad-CIDR style allow, which never touches the waypoint
+                "*":
+                  to:
+                    cidr:
+                      {{.PREFIX}}.12/32:6379: true
+          routes:
+            outbound:
+              # same host as egress-ext-a's route
+              postgres:
+                enabled: true
+                hosts: [postgres.$D]
+                ports: [{number: 5432, name: tcp, protocol: TCP}]
+        EOF
+        client egress-ext-a | $k apply -f -
+        client egress-ext-b | $k apply -f -
+        for ns in egress-ext-a egress-ext-b; do
+          $k -n $ns wait --for=condition=Ready package/$ns --timeout=120s
+          $k -n $ns wait --for=condition=Ready pod/client --timeout=180s
+        done
+
+        # waypoint RBAC counters (http + tcp), "<allowed> <denied>"
+        wp() {
+          $k -n istio-egress exec deploy/egress-waypoint -- pilot-agent request GET stats 2>/dev/null |
+            awk -F': ' '/\.rbac\.allowed:/{a+=$2} /\.rbac\.denied:/{d+=$2} END{print a+0, d+0}'
+        }
+        run() { ns=$1; c=$2; shift 2; $k -n $ns exec client -c $c -- "$@" 2>&1; }
+        s3()     { out=$(run $1 curl curl -s --max-time 10 "http://$2:3900/") || return 1; ! echo "$out" | grep -q "RBAC: access denied"; }
+        pg()     { run $1 psql psql -h $2 -U ci -d ci -tAc 'select 1' | grep -qx 1; }
+        valkey() { run $1 valkey timeout 10 valkey-cli -h $2 -a ci-only-password --no-auth-warning ping | grep -qx PONG; }
+
+        # ServiceEntry VIPs reach ztunnel asynchronously; wait for the first bound route
+        for i in $(seq 30); do s3 egress-ext-a s3.$D && break; sleep 2; done
+
+        fail=0
+        # via-waypoint (ok, waypoint allowed), refused (waypoint denied),
+        # blocked (failed, waypoint untouched), direct (ok, waypoint untouched)
+        classify() {
+          read a0 d0 <<<"$(wp)"
+          if "$@" >/dev/null 2>&1; then ok=1; else ok=0; fi
+          read a1 d1 <<<"$(wp)"
+          if [ $ok = 1 ] && [ $a1 -gt $a0 ]; then got=via-waypoint
+          elif [ $ok = 1 ]; then got=direct
+          elif [ $d1 -gt $d0 ]; then got=refused
+          else got=blocked; fi
+        }
+        report() {
+          if [ "$3" = "$2" ]; then r=ok; else r=FAIL; fail=1; fi
+          printf '%-4s %-46s want %-12s got %s\n' $r "$1" "$2" "$3"
+        }
+        check() { want=$1; label=$2; shift 2; classify "$@"; report "$label" $want $got; }
+        check via-waypoint "a: s3 (HTTP), bound"                      s3 egress-ext-a s3.$D
+        check refused      "a: redis (TCP), bound, from admits only b" valkey egress-ext-a redis.$D
+        check via-waypoint "b: redis via a's route, from admits b"    valkey egress-ext-b redis.$D
+        check refused      "b: s3 via a's route, default from"        s3 egress-ext-b s3.$D
+        check blocked      "a: s3 by IP, no ServiceEntry match"       s3 egress-ext-a {{.PREFIX}}.11
+        check direct       "b: redis by IP, CIDR NetworkPolicy"       valkey egress-ext-b {{.PREFIX}}.12
+        # two Packages routing the same host share one ServiceEntry (operator > 0.7.0)
+        check via-waypoint "a: postgres, same host as b's route"     pg egress-ext-a postgres.$D
+        check via-waypoint "b: postgres, same host as a's route"     pg egress-ext-b postgres.$D
+        [ "$fail" = 0 ] && echo "PASS: egress matrix"
         exit $fail
 
   playwright:install:
