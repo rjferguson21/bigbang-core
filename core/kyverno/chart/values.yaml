@@ -48,7 +48,7 @@ bigbangPackage:
     egress:
       defaults:
         allowIstiod:
-          enabled: false  # Disabled as Kyverno is not in the service mesh
+          enabled: false # Disabled as Kyverno is not in the service mesh
       definitions:
         private-registry:
           to:
@@ -95,7 +95,7 @@ global:
   templating:
     enabled: false
     debug: false
-    version: ~
+    version: null
 
 # -- Values to pass to [the upstream Kyverno chart](https://github.com/kyverno/kyverno/blob/main/charts/kyverno/values.yaml)
 # @default -- Upstream chart values
@@ -180,7 +180,7 @@ upstream:
       image:
         defaultRegistry: registry1.dso.mil
         repository: ironbank/opensource/kyverno/kyvernopre
-        tag: 'v1.19.1'
+        tag: v1.20.0
       resources:
         limits:
           cpu: 1
