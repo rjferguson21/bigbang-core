@@ -23,6 +23,6 @@ annotations:
     - name: proxyv2
       image: registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.30.4
     - name: kubectl
-      image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35
+      image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37
   bigbang.dev/upstreamReleaseNotesMarkdown: |
     - [Find upstream chart's release notes and CHANGELOG here](https://istio.io/latest/news/releases)
