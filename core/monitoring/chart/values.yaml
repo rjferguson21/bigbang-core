@@ -479,7 +479,8 @@ bigbangPackage:
             cidr:
               # -- Alertmanager can be configured to integrate with many external
               # alerting systems, so we define this policy but set it to false; set
-              # it to true if you need this connectivity
+              # it to true if you need this connectivity. In ambient mode prefer the
+              # `alertmanager` outbound route, which goes through the egress waypoint.
               0.0.0.0/0: false
     ingress:
       to:
@@ -530,7 +531,17 @@ bigbangPackage:
         containerPort: 9093
         selector:
           app.kubernetes.io/name: alertmanager
-    outbound: {}
+    outbound:
+      # -- External alert receivers (Slack, PagerDuty, SMTP, webhooks). Set `hosts`
+      # (and `ports` for non-HTTPS receivers) and enable. The egress waypoint
+      # admits only Alertmanager.
+      alertmanager:
+        enabled: false
+        hosts: []
+        from:
+          - source:
+              principals:
+                - "cluster.local/ns/{{ .Release.Namespace }}/sa/{{ printf \"%s-kube-prometheus-stack\" (include \"kube-prometheus-stack.fullname\" .) | trunc 26 | trimSuffix \"-\" }}-alertmanager"
 kiali:
   enabled: false
 sso:

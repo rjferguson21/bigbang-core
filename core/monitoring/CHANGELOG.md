@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [87.10.1-bb.11] (2026-12-18)
+
+### Added
+
+- Disabled-by-default `alertmanager` outbound route for external alert receivers. With the egress gateway enabled, it is bound to the egress waypoint and admits only the Alertmanager service account.
+
 ## [87.10.1-bb.10] (2026-10-28)
 
 ### Added

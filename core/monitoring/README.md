@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # monitoring
 
-![Version: 87.10.1-bb.10](https://img.shields.io/badge/Version-87.10.1--bb.10-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.92.1](https://img.shields.io/badge/AppVersion-v0.92.1-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
+![Version: 87.10.1-bb.11](https://img.shields.io/badge/Version-87.10.1--bb.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.92.1](https://img.shields.io/badge/AppVersion-v0.92.1-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
 
 kube-prometheus-stack collects Kubernetes manifests, Grafana dashboards, and Prometheus rules combined with documentation and scripts to provide easy to operate end-to-end Kubernetes cluster monitoring with Prometheus using the Prometheus Operator. This variant delegates Istio and NetworkPolicy configuration to the Big Bang operator via a Package CR instead of bb-common.
 
@@ -67,7 +67,7 @@ helm install monitoring chart/
 | bigbangPackage.networkPolicies.egress.from.kube-state-metrics.to.definition.kubeAPI | bool | `true` | Kube-state-metrics derives its metrics from the k8s API |
 | bigbangPackage.networkPolicies.egress.from.prometheus.to.definition.kubeAPI | bool | `true` | Prometheus must be able to read ServiceMonitor and PodMonitor resources from the k8s API |
 | bigbangPackage.networkPolicies.egress.from.prometheus.to.k8s.* | bool | `true` | Prometheus must be able to scrape any workload in the cluster |
-| bigbangPackage.networkPolicies.egress.from.alertmanager.to.cidr."0.0.0.0/0" | bool | `false` | Alertmanager can be configured to integrate with many external alerting systems, so we define this policy but set it to false; set it to true if you need this connectivity |
+| bigbangPackage.networkPolicies.egress.from.alertmanager.to.cidr."0.0.0.0/0" | bool | `false` | Alertmanager can be configured to integrate with many external alerting systems, so we define this policy but set it to false; set it to true if you need this connectivity. In ambient mode prefer the `alertmanager` outbound route, which goes through the egress waypoint. |
 | bigbangPackage.networkPolicies.ingress.to.kube-prometheus-stack-prometheus-operator:10250.from.definition.control-plane-subnets | bool | `true` | kube API admission webhook traffic and Prometheus scrape access. Narrow via the operator's shared control-plane-subnets definition. |
 | bigbangPackage.networkPolicies.ingress.to.prometheus:10901.from.k8s.thanos/thanos | bool | `false` | Thanos store API access to Prometheus sidecar. Set true when Thanos is deployed. |
 | bigbangPackage.networkPolicies.ingress.to.prometheus:9090.from.k8s.tempo-tempo@tempo/tempo | bool | `false` | Tempo Prometheus remote-write/read access. Set true when Tempo is deployed. Use service-account identity format for SPIFFE principal generation. |
@@ -88,7 +88,7 @@ helm install monitoring chart/
 | bigbangPackage.routes.inbound.monitoring-alertmanager.port | int | `9093` |  |
 | bigbangPackage.routes.inbound.monitoring-alertmanager.containerPort | int | `9093` |  |
 | bigbangPackage.routes.inbound.monitoring-alertmanager.selector."app.kubernetes.io/name" | string | `"alertmanager"` |  |
-| bigbangPackage.routes.outbound | object | `{}` |  |
+| bigbangPackage.routes.outbound.alertmanager | object | `{"enabled":false,"from":[{"source":{"principals":["cluster.local/ns/{{ .Release.Namespace }}/sa/{{ printf \"%s-kube-prometheus-stack\" (include \"kube-prometheus-stack.fullname\" .) \\| trunc 26 \\| trimSuffix \"-\" }}-alertmanager"]}}],"hosts":[]}` | External alert receivers (Slack, PagerDuty, SMTP, webhooks). Set `hosts` (and `ports` for non-HTTPS receivers) and enable. The egress waypoint admits only Alertmanager. |
 | kiali.enabled | bool | `false` |  |
 | sso.enabled | bool | `false` |  |
 | sso.selector.key | string | `"protect"` |  |
