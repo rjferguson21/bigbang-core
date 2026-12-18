@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # monitoring
 
-![Version: 87.10.1-bb.11](https://img.shields.io/badge/Version-87.10.1--bb.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.92.1](https://img.shields.io/badge/AppVersion-v0.92.1-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
+![Version: 87.21.0-bb.0](https://img.shields.io/badge/Version-87.21.0--bb.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.92.1](https://img.shields.io/badge/AppVersion-v0.92.1-informational?style=flat-square) ![Maintenance Track: bb_integrated](https://img.shields.io/badge/Maintenance_Track-bb_integrated-green?style=flat-square)
 
 kube-prometheus-stack collects Kubernetes manifests, Grafana dashboards, and Prometheus rules combined with documentation and scripts to provide easy to operate end-to-end Kubernetes cluster monitoring with Prometheus using the Prometheus Operator. This variant delegates Istio and NetworkPolicy configuration to the Big Bang operator via a Package CR instead of bb-common.
 
@@ -123,7 +123,7 @@ helm install monitoring chart/
 | blackboxExporter.strategy.type | string | `"RollingUpdate"` |  |
 | blackboxExporter.image.registry | string | `"registry1.dso.mil"` |  |
 | blackboxExporter.image.repository | string | `"ironbank/opensource/prometheus/blackbox_exporter"` |  |
-| blackboxExporter.image.tag | string | `"v0.28.0"` |  |
+| blackboxExporter.image.tag | string | `"v0.30.0"` |  |
 | blackboxExporter.image.pullSecrets[0] | string | `"private-registry"` |  |
 | blackboxExporter.securityContext.runAsUser | int | `1000` |  |
 | blackboxExporter.securityContext.runAsGroup | int | `1000` |  |
@@ -171,7 +171,7 @@ helm install monitoring chart/
 | blackboxExporter.configReloader.config.watchInterval | string | `"1m"` |  |
 | blackboxExporter.configReloader.image.registry | string | `"registry1.dso.mil"` |  |
 | blackboxExporter.configReloader.image.repository | string | `"ironbank/opensource/prometheus-operator/prometheus-config-reloader"` |  |
-| blackboxExporter.configReloader.image.tag | string | `"v0.92.1"` |  |
+| blackboxExporter.configReloader.image.tag | string | `"v0.96.0"` |  |
 | blackboxExporter.configReloader.image.pullPolicy | string | `"IfNotPresent"` |  |
 | blackboxExporter.configReloader.image.digest | string | `""` |  |
 | blackboxExporter.configReloader.image.imagePullSecrets[0].name | string | `"private-registry"` |  |
@@ -195,10 +195,10 @@ helm install monitoring chart/
 | snmpExporter.enabled | bool | `false` |  |
 | snmpExporter.nameOverride | string | `"prometheus-snmp-exporter"` |  |
 | snmpExporter.image.repository | string | `"registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter"` |  |
-| snmpExporter.image.tag | string | `"v0.30.1"` |  |
+| snmpExporter.image.tag | string | `"v0.31.0"` |  |
 | snmpExporter.image.imagePullSecrets[0].name | string | `"private-registry"` |  |
 | snmpExporter.configmapReload.image.repository | string | `"registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader"` |  |
-| snmpExporter.configmapReload.image.tag | string | `"v0.92.1"` |  |
+| snmpExporter.configmapReload.image.tag | string | `"v0.96.0"` |  |
 | snmpExporter.configmapReload.image.imagePullSecrets[0].name | string | `"private-registry"` |  |
 | snmpExporter.configmapReload.containerSecurityContext.runAsGroup | int | `1001` |  |
 | snmpExporter.configmapReload.containerSecurityContext.runAsNonRoot | bool | `true` |  |
