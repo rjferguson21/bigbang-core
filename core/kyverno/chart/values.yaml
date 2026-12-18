@@ -328,7 +328,7 @@ upstream:
     image:
       defaultRegistry: registry1.dso.mil
       repository: ironbank/opensource/kyverno/kyverno/reports-controller
-      tag: 'v1.19.1'
+      tag: v1.20.0
     imagePullSecrets:
       - name: private-registry
     podSecurityContext:
