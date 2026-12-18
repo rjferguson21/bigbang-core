@@ -13,7 +13,7 @@ annotations:
     - name: alloy
       image: registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.18.0
     - name: alloy-operator
-      image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.11.0
+      image: registry1.dso.mil/ironbank/opensource/grafana/alloy-operator:1.17.0
     - name: prometheus-config-reloader
       image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.92.1
     - name: helm-chart-toolbox-kubectl
