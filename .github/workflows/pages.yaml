@@ -9,7 +9,6 @@ on:
       - docs/**
       - .github/workflows/pages.yaml
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
@@ -45,4 +44,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
