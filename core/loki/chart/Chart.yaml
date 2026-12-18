@@ -28,5 +28,5 @@ annotations:
     - name: kubectl
       image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.6
     - name: grafana-enterprise-logs
-      image: registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs:v3.6.5
+      image: registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs:v3.6.21
       condition: upstream.enterprise.enabled
