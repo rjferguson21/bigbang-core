@@ -176,7 +176,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/ironbank/opensource/grafana/enterprise-logs-provisioner
-        tag: 3.6.5
+        tag: 3.6.21
   kubectlImage:
     registry: registry1.dso.mil
     repository: ironbank/opensource/kubernetes/kubectl
