@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0] (2026-12-18)
+
+### Added
+
+- `task ext:up` / `ext:down`: stand-in external services (postgres, garage S3, valkey from the CI dependency stack) on the cluster network, resolvable in-cluster as `*.ext.test`.
+- `task egress:ext:test`: egress matrix against those services (through the waypoint, refused, blocked, direct and shared-host cases, classified by the waypoint's RBAC counters).
+- `dev/values/external-deps.yaml`: loki on S3, grafana on postgres/redis, with outbound routes through the egress waypoint.
+
+### Changed
+
+- Bump bigbang-operator to 0.8.0: waypoint-bound outbound routes render as one shared ServiceEntry per host in the waypoint namespace, so several Packages can route the same host.
+
 ## [0.5.0] (2026-12-17)
 
 ### Added

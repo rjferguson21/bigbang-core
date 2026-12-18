@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # bigbang-core
 
-![Version: 0.5.0](https://img.shields.io/badge/Version-0.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square) ![Maintenance Track: unknown](https://img.shields.io/badge/Maintenance_Track-unknown-red?style=flat-square)
+![Version: 0.6.0](https://img.shields.io/badge/Version-0.6.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square) ![Maintenance Track: unknown](https://img.shields.io/badge/Maintenance_Track-unknown-red?style=flat-square)
 
 Flux parent chart for the Big Bang core stack (Istio + Kyverno). Renders one Flux HelmRelease per core package, sequenced with dependsOn.
 
@@ -70,7 +70,7 @@ helm install bigbang-core chart/
 | packages.bigbang-operator.releaseName | string | `"bigbang-operator"` |  |
 | packages.bigbang-operator.namespace | string | `"bigbang-operator"` |  |
 | packages.bigbang-operator.oci.url | string | `"oci://ghcr.io/rjferguson21/charts/bigbang-operator"` |  |
-| packages.bigbang-operator.oci.tag | string | `"0.7.0"` |  |
+| packages.bigbang-operator.oci.tag | string | `"0.8.0"` |  |
 | packages.bigbang-operator.wave | int | `0` |  |
 | packages.bigbang-operator.values.globalConfig.create | bool | `true` |  |
 | packages.bigbang-operator.values.globalConfig.routes.defaults.inbound.gateways[0] | string | `"istio-gateway/public-ingressgateway"` |  |

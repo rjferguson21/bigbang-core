@@ -35,8 +35,8 @@ components:
     # in-cluster registry.
     images:
       # Helm OCI artifact consumed by the operator's Flux OCIRepository.
-      - ghcr.io/rjferguson21/charts/bigbang-operator:0.7.0
-      - ghcr.io/rjferguson21/bigbang-operator:0.7.0
+      - ghcr.io/rjferguson21/charts/bigbang-operator:0.8.0
+      - ghcr.io/rjferguson21/bigbang-operator:0.8.0
       - registry1.dso.mil/ironbank/big-bang/base:2.1.0
       - registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.0.1
       - registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.2.1
