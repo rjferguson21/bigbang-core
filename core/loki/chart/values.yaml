@@ -303,7 +303,7 @@ upstream:
     enabled: false
     image:
       repository: registry1.dso.mil/ironbank/opensource/prometheus/memcached-exporter
-      tag: v0.15.3
+      tag: v0.18.0
     containerSecurityContext:
       fsGroup: 10001
       runAsGroup: 10001
