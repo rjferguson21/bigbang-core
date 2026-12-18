@@ -1,6 +1,6 @@
 name: Renovate finalize
 
-# Adds what Renovate can't to its PRs: chart version bump, vendored subcharts,
+# Adds what Renovate and updatecli can't to their PRs: chart version bump, vendored subcharts,
 # CHANGELOG, zarf images and READMEs (scripts/renovate_finalize.py).
 on:
   pull_request:
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   finalize:
-    if: startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
+    if: (startsWith(github.head_ref, 'renovate/') || startsWith(github.head_ref, 'updatecli/')) && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

@@ -18,11 +18,41 @@ Updates are grouped one PR per package (one `istio` PR for the five Istio
 charts), with major upgrades in separate `major-*` PRs. The Dependency
 Dashboard issue lists everything pending.
 
+## Packages with coupled images (updatecli)
+
+Renovate updates each image to the newest Iron Bank tag, which can pair a
+chart with images from a different release of it (for example
+kube-prometheus-stack 87.x with the operator from 96.x). Packages where that
+matters are updated by [updatecli](https://www.updatecli.io/) instead, from
+`.github/workflows/updatecli.yaml` (Monday mornings, or on demand):
+
+- `updatecli/coupled.yaml` is one pipeline template; each package has a
+  values file in `updatecli/values/` naming the upstream chart, the images
+  that must match it, where in that chart release each version comes from
+  (`<file> <yq expression>`, read by `updatecli/chart-default.sh`), and the
+  `values.yaml` keys that hold it.
+- A pipeline bumps the subchart and sets those images to the versions that
+  chart release ships, in `values.yaml` and `helm.sh/images`. It runs only if
+  Iron Bank has every one of those tags, so a chart upgrade waits for Iron
+  Bank rather than mixing versions.
+- PRs come from `updatecli/main/coupled-<package>` branches and get the same
+  finalize commit as Renovate's.
+- `renovate.json5` disables those charts and images (`tests/updatecli_test.py`
+  checks it) so the two tools don't compete.
+
+Currently: monitoring (kube-prometheus-stack). To add a package, write its
+values file, check it with
+`updatecli diff --config updatecli/coupled.yaml --values updatecli/values/<package>.yaml`,
+and disable the same dependencies in `renovate.json5`. When upstream changes a
+tag convention (kube-prometheus-stack 96 added `-distroless` suffixes), the
+Iron Bank check fails and the pipeline is skipped until the `yq` expression is
+adjusted.
+
 ## Finishing a PR
 
 Renovate only edits versions. `.github/workflows/renovate-finalize.yaml` then
 runs `scripts/renovate_finalize.py` and `task readme` on every `renovate/*`
-PR and commits the rest, the same way a hand-made package change looks:
+and `updatecli/*` PR and commits the rest, the same way a hand-made package change looks:
 
 - chart version: `<upstream>-bb.0` when the upstream subchart (or the Gateway
   API appVersion) moved, otherwise `-bb.N+1`;

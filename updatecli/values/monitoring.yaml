@@ -1,0 +1,49 @@
+name: monitoring
+chart:
+  file: core/monitoring/chart/Chart.yaml
+  values: core/monitoring/chart/values.yaml
+  dependency: 0
+  repo: https://prometheus-community.github.io/helm-charts
+  name: kube-prometheus-stack
+  versions: "~87"
+# Images that must move with the chart. `from` is "<file in the upstream chart>
+# <yq expression>" for the version that chart release expects.
+images:
+  prometheus-operator:
+    image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator
+    from: Chart.yaml .appVersion
+    keys:
+      - $.upstream.prometheusOperator.image.tag
+  prometheus-config-reloader:
+    image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader
+    from: Chart.yaml .appVersion
+    keys:
+      - $.upstream.prometheusOperator.prometheusConfigReloader.image.tag
+      - $.blackboxExporter.configReloader.image.tag
+      - $.snmpExporter.configmapReload.image.tag
+  prometheus:
+    image: registry1.dso.mil/ironbank/opensource/prometheus/prometheus
+    from: values.yaml .prometheus.prometheusSpec.image.tag | sub("-distroless$"; "")
+    keys:
+      - $.upstream.prometheus.prometheusSpec.image.tag
+  alertmanager:
+    image: registry1.dso.mil/ironbank/opensource/prometheus/alertmanager
+    from: values.yaml .alertmanager.alertmanagerSpec.image.tag | sub("-distroless$"; "")
+    keys:
+      - $.upstream.alertmanager.alertmanagerSpec.image.tag
+  thanos:
+    image: registry1.dso.mil/ironbank/opensource/thanos/thanos
+    from: values.yaml .thanosRuler.thanosRulerSpec.image.tag
+    keys:
+      - $.upstream.prometheusOperator.thanosImage.tag
+      - $.upstream.thanosRuler.image.tag
+  kube-state-metrics:
+    image: registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics
+    from: charts/kube-state-metrics/Chart.yaml "v" + .appVersion
+    keys:
+      - $.upstream.kube-state-metrics.image.tag
+  node-exporter:
+    image: registry1.dso.mil/ironbank/opensource/prometheus/node-exporter
+    from: charts/prometheus-node-exporter/Chart.yaml "v" + .appVersion
+    keys:
+      - $.upstream.prometheus-node-exporter.image.tag

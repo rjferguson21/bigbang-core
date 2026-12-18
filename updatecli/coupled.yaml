@@ -1,0 +1,103 @@
+# Updates a package's upstream subchart together with the Iron Bank images
+# that must match it, taking each image version from that chart release. The
+# whole pipeline is skipped unless Iron Bank has every one of those tags.
+#   updatecli diff --config updatecli/coupled.yaml --values updatecli/values/<package>.yaml
+name: "{{ .name }}: {{ .chart.name }} and coupled Iron Bank images"
+pipelineid: "coupled-{{ .name }}"
+{{- $github := env "GITHUB_TOKEN" }}
+{{- if $github }}
+{{- $repo := split "/" (requiredEnv "GITHUB_REPOSITORY") }}
+
+scms:
+  default:
+    kind: github
+    spec:
+      owner: "{{ $repo._0 }}"
+      repository: "{{ $repo._1 }}"
+      branch: main
+      token: "{{ $github }}"
+      username: updatecli
+      user: updatecli
+      email: updatecli@users.noreply.github.com
+      # updatecli/main/coupled-<package>; renovate-finalize picks these up
+      workingbranchseparator: /
+
+actions:
+  default:
+    kind: github/pullrequest
+    scmid: default
+    spec:
+      title: "Update {{ .name }} ({{ .chart.name }} and its Iron Bank images)"
+{{- end }}
+
+sources:
+  chart:
+    name: "{{ .chart.name }} chart version"
+    kind: helmchart
+    spec:
+      url: "{{ .chart.repo }}"
+      name: "{{ .chart.name }}"
+      versionfilter:
+        kind: semver
+        pattern: "{{ .chart.versions }}"
+{{- range $id, $img := .images }}
+{{- $from := splitn " " 2 $img.from }}
+  {{ $id }}:
+    name: "{{ $id }} version in that {{ $.chart.name }} release"
+    kind: shell
+    dependson:
+      - chart
+    spec:
+      command: updatecli/chart-default.sh {{ $.chart.repo }} {{ $.chart.name }} {{ `{{ source "chart" }}` }} {{ $from._0 }} '{{ $from._1 }}'
+{{- end }}
+
+conditions:
+{{- range $id, $img := .images }}
+  {{ $id }}-in-ironbank:
+    name: "Iron Bank has {{ $id }}"
+    kind: dockerimage
+    sourceid: {{ $id }}
+    spec:
+      image: {{ $img.image }}
+{{- if env "REGISTRY1_USERNAME" }}
+      username: '{{ env "REGISTRY1_USERNAME" }}'
+      password: '{{ env "REGISTRY1_PASSWORD" }}'
+{{- end }}
+{{- end }}
+
+targets:
+  chart:
+    name: "Bump {{ .chart.name }} subchart"
+    kind: yaml
+    sourceid: chart
+{{- if $github }}
+    scmid: default
+{{- end }}
+    spec:
+      file: {{ .chart.file }}
+      key: $.dependencies[{{ .chart.dependency }}].version
+{{- range $id, $img := .images }}
+{{- range $i, $key := $img.keys }}
+  {{ $id }}-values-{{ $i }}:
+    name: "Set {{ $id }} tag ({{ $key }})"
+    kind: yaml
+    sourceid: {{ $id }}
+{{- if $github }}
+    scmid: default
+{{- end }}
+    spec:
+      file: {{ $.chart.values }}
+      key: {{ $key }}
+{{- end }}
+  {{ $id }}-annotation:
+    name: "Set {{ $id }} in helm.sh/images"
+    kind: file
+    sourceid: {{ $id }}
+{{- if $github }}
+    scmid: default
+{{- end }}
+    spec:
+      file: {{ $.chart.file }}
+      matchpattern: '(image: {{ $img.image }}):\S+'
+      replacepattern: '${1}:{{ `{{ source "` }}{{ $id }}{{ `" }}` }}'
+{{- end }}

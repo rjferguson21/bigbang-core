@@ -97,5 +97,20 @@
     },
     { matchPackageNames: ['ghcr.io/rjferguson21/bb-k3d'], groupName: 'bb-k3d' },
     { matchManagers: ['github-actions'], groupName: 'github-actions' },
+    // updatecli moves these with the chart (updatecli/values/monitoring.yaml).
+    {
+      matchFileNames: ['core/monitoring/**'],
+      matchPackageNames: [
+        'kube-prometheus-stack',
+        'registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator',
+        'registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader',
+        'registry1.dso.mil/ironbank/opensource/prometheus/prometheus',
+        'registry1.dso.mil/ironbank/opensource/prometheus/alertmanager',
+        'registry1.dso.mil/ironbank/opensource/thanos/thanos',
+        'registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics',
+        'registry1.dso.mil/ironbank/opensource/prometheus/node-exporter',
+      ],
+      enabled: false,
+    },
   ],
 }
