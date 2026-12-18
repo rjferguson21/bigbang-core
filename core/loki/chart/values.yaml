@@ -203,7 +203,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/nginx/nginx
-      tag: 1.30.0
+      tag: 1.31.11
     nginxConfig:
       file: |
         {{- include "loki.nginxFile" . | indent 2 -}}
