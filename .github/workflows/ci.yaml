@@ -10,6 +10,11 @@ jobs:
   core-minimal:
     name: k3d cluster + core-minimal (ambient) + kiali (upstream images)
     runs-on: ubuntu-latest
+    # debug: repeat to catch the intermittent istio-cni startup hang
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2, 3, 4]
     timeout-minutes: 40
     permissions:
       contents: read
@@ -90,7 +95,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: playwright-test-results
+          name: playwright-test-results-${{ matrix.attempt }}
           path: tests/test-results/
           if-no-files-found: ignore
 
