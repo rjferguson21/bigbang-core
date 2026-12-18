@@ -40,7 +40,7 @@ components:
       - registry1.dso.mil/ironbank/big-bang/base:2.1.0
       - registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.0.1
       - registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.2.1
-      - registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs:v3.6.5
+      - registry1.dso.mil/ironbank/grafana/grafana-enterprise-logs:v3.6.21
       - registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.11.2
       - registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.8.1
       - registry1.dso.mil/ironbank/opensource/bats/bats:1.13.0
@@ -49,7 +49,7 @@ components:
       - registry1.dso.mil/ironbank/opensource/grafana/alloy:v1.18.0
       - registry1.dso.mil/ironbank/opensource/grafana/grafana-image-renderer:v5.12.3
       - registry1.dso.mil/ironbank/opensource/grafana/helm-chart-toolbox-kubectl:1.0
-      - registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.1
+      - registry1.dso.mil/ironbank/opensource/grafana/loki:3.7.11
       - registry1.dso.mil/ironbank/opensource/ingress-nginx/kube-webhook-certgen:v1.6.9
       - registry1.dso.mil/ironbank/opensource/istio/install-cni:1.30.4
       - registry1.dso.mil/ironbank/opensource/istio/pilot:1.30.4
@@ -57,10 +57,10 @@ components:
       - registry1.dso.mil/ironbank/opensource/istio/ztunnel:1.30.4
       - registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics:v2.19.1
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34
-      - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.34.6
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35.6
       - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37
+      - registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37.4
       - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/background-controller:v1.19.1
       - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/cleanup-controller:v1.19.1
       - registry1.dso.mil/ironbank/opensource/kyverno/kyverno/readiness-checker:v1.19.1
