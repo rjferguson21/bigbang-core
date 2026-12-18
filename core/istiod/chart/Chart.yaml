@@ -13,7 +13,7 @@ sources:
 dependencies:
   - name: istiod
     repository: https://blob.istio.io/istio-release/charts
-    version: 1.30.4
+    version: 1.32.2
     alias: upstream
 annotations:
   bigbang.dev/passthrough: "true"
@@ -21,8 +21,8 @@ annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   helm.sh/images: |
     - name: pilot
-      image: registry1.dso.mil/ironbank/opensource/istio/pilot:1.30.4
+      image: registry1.dso.mil/ironbank/opensource/istio/pilot:1.32.1
     - name: proxyv2
-      image: registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.30.4
+      image: registry1.dso.mil/ironbank/opensource/istio/proxyv2:1.32.1
   bigbang.dev/upstreamReleaseNotesMarkdown: |
     - [Find upstream chart's release notes and CHANGELOG here](https://istio.io/latest/news/releases)
