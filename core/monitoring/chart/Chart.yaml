@@ -118,6 +118,6 @@ dependencies:
     alias: snmpExporter
   - name: prometheus-blackbox-exporter
     repository: https://prometheus-community.github.io/helm-charts
-    version: "11.15.1"
+    version: 11.26.2
     condition: blackboxExporter.enabled
     alias: blackboxExporter
