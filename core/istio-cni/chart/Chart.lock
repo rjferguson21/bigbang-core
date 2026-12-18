@@ -1,6 +1,6 @@
 dependencies:
 - name: cni
   repository: https://blob.istio.io/istio-release/charts
-  version: 1.30.4
-digest: sha256:7f21cd78593b6c6a9844e04cb1e2be7dd474e4b4b49c030bf290443c4067e507
-generated: "2026-10-10T14:53:08.837260144-05:00"
+  version: 1.32.1
+digest: sha256:102accde81067640e577cdaae81b59c4ed254e874e67e6e97b9e164ce9d15a8c
+generated: "2026-12-18T21:17:02.885574868Z"
