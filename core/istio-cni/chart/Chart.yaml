@@ -21,6 +21,6 @@ annotations:
   bigbang.dev/maintenanceTrack: bb_integrated
   helm.sh/images: |
     - name: install-cni
-      image: registry1.dso.mil/ironbank/opensource/istio/install-cni:1.30.4
+      image: registry1.dso.mil/ironbank/opensource/istio/install-cni:1.32.1
   bigbang.dev/upstreamReleaseNotesMarkdown: |
     - [Find upstream chart's release notes and CHANGELOG here](https://istio.io/latest/news/releases)
