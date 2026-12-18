@@ -38,7 +38,7 @@ annotations:
     - name: base
       image: registry1.dso.mil/ironbank/big-bang/base:2.1.0
     - name: grafana
-      image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.0.1
+      image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.4.0
       condition: upstream.grafana.enabled
       dependency: grafana
     - name: init-chown-data
