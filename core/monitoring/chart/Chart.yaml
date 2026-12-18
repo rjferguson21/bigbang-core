@@ -33,65 +33,65 @@ annotations:
   # cleanUpgrade.enabled, grafana.enabled, prometheusOperator.admissionWebhooks.enabled
   helm.sh/images: |
     - name: alertmanager
-      image: registry1.dso.mil/ironbank/opensource/prometheus/alertmanager:v0.33.1
+      image: registry1.dso.mil/ironbank/opensource/prometheus/alertmanager:v0.35.1
       condition: upstream.alertmanager.enabled
     - name: base
       image: registry1.dso.mil/ironbank/big-bang/base:2.1.0
     - name: grafana
-      image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.0.1
+      image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.4.0
       condition: upstream.grafana.enabled
       dependency: grafana
     - name: init-chown-data
-      image: registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.8
+      image: registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.9
       condition: grafana.initChownData.enabled
     - name: k8s-sidecar
-      image: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.8.1
+      image: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.18.0
       condition: upstream.grafana.enabled
       dependency: grafana
     - name: kubectl
-      image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35.6
+      image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37.4
       condition: upstream.prometheusOperator.enabled
     - name: kube-state-metrics
-      image: registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics:v2.19.1
+      image: registry1.dso.mil/ironbank/opensource/kubernetes/kube-state-metrics:v2.21.0
       condition: upstream.kubeStateMetrics.enabled
       dependency: kube-state-metrics
     - name: kube-webhook-certgen
       image: registry1.dso.mil/ironbank/opensource/ingress-nginx/kube-webhook-certgen:v1.6.9
       condition: upstream.prometheusOperator.admissionWebhooks.patch.enabled
     - name: prometheus
-      image: registry1.dso.mil/ironbank/opensource/prometheus/prometheus:v3.13.0
+      image: registry1.dso.mil/ironbank/opensource/prometheus/prometheus:v3.17.0
       condition: upstream.prometheus.enabled
     - name: prometheus-config-reloader
-      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.92.1
+      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-config-reloader:v0.96.0
       condition: upstream.prometheusOperator.enabled
     - name: prometheus-operator
-      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator:v0.92.1
+      image: registry1.dso.mil/ironbank/opensource/prometheus-operator/prometheus-operator:v0.96.0
       condition: upstream.prometheusOperator.enabled
     - name: prometheus-node-exporter
-      image: registry1.dso.mil/ironbank/opensource/prometheus/node-exporter:v1.11.1
+      image: registry1.dso.mil/ironbank/opensource/prometheus/node-exporter:v1.13.1
       condition: nodeExporter.enabled
       dependency: prometheus-node-exporter
     - name: prometheus-snmp-exporter
-      image: registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter:v0.30.1
+      image: registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter:v0.31.0
       condition: snmpExporter.enabled
       dependency: prometheus-snmp-exporter
     - name: prometheus-blackbox-exporter
-      image: registry1.dso.mil/ironbank/opensource/prometheus/blackbox_exporter:v0.28.0
+      image: registry1.dso.mil/ironbank/opensource/prometheus/blackbox_exporter:v0.30.0
       condition: blackboxExporter.enabled
       dependency: prometheus-blackbox-exporter
     - name: test-framework
-      image: registry1.dso.mil/ironbank/opensource/bats/bats:1.13.0
+      image: registry1.dso.mil/ironbank/opensource/bats/bats:1.14.0
       condition: upstream.grafana.enabled
       dependency: grafana
     - name: thanos
-      image: registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.41.0
+      image: registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.42.5
       condition: upstream.prometheusOperator.enabled
     - name: thanos-ruler
-      image: registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.41.0
+      image: registry1.dso.mil/ironbank/opensource/thanos/thanos:v0.42.5
       condition: upstream.thanosRuler.enabled
 dependencies:
   - name: kube-prometheus-stack
-    version: "87.10.1"
+    version: "87.21.0"
     repository: https://prometheus-community.github.io/helm-charts
     alias: upstream
     import-values:
@@ -113,11 +113,11 @@ dependencies:
         parent: thanosRuler
   - name: prometheus-snmp-exporter
     repository: https://prometheus-community.github.io/helm-charts
-    version: "9.16.1"
+    version: "9.22.0"
     condition: snmpExporter.enabled
     alias: snmpExporter
   - name: prometheus-blackbox-exporter
     repository: https://prometheus-community.github.io/helm-charts
-    version: "11.15.1"
+    version: "11.26.2"
     condition: blackboxExporter.enabled
     alias: blackboxExporter
