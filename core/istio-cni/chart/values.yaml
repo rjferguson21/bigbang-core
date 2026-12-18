@@ -3,6 +3,9 @@
 upstream:
   ambient:
     enabled: true
+  # debug: rule out the repair controller's informer hang
+  repair:
+    enabled: false
   global:
     hub: registry1.dso.mil/ironbank/opensource/istio
     tag: 1.32.1
