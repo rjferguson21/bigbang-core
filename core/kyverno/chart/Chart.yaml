@@ -19,7 +19,7 @@ annotations:
     - name: kyverno
       image: registry1.dso.mil/ironbank/opensource/kyverno:v1.19.1
     - name: kyvernopre
-      image: registry1.dso.mil/ironbank/opensource/kyverno/kyvernopre:v1.19.1
+      image: registry1.dso.mil/ironbank/opensource/kyverno/kyvernopre:v1.20.0
     - name: kubectl
       image: registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.37
     - name: reports-controller
