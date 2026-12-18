@@ -38,6 +38,16 @@
               "description": "Ambient mesh mode (default true): deploy istio-cni + ztunnel, run istiod with ambient/HBONE, set istio.ambient.enabled on every Package CR, and label mesh namespaces istio.io/dataplane-mode=ambient. Set false for sidecar mode."
             }
           }
+        },
+        "egressGateway": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Alpha (requires ambient): deploy the shared egress waypoint (istio-egress-gateway) and set it as the operator's global egress waypoint, binding ambient Packages' outbound routes to it."
+            }
+          }
         }
       }
     },
@@ -124,6 +134,10 @@
         "requiresAmbient": {
           "type": "boolean",
           "description": "Only deploy when istio.ambient.enabled is true (e.g. istio-cni, ztunnel)."
+        },
+        "requiresEgressGateway": {
+          "type": "boolean",
+          "description": "Only deploy when istio.egressGateway.enabled is true (e.g. istio-egress-gateway)."
         },
         "group": {
           "type": "string",

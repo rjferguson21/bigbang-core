@@ -134,6 +134,8 @@ tasks:
         rsync -a --delete --exclude .git --exclude node_modules --exclude test-results ./ "$snap"/
         git -C "$snap" -c init.defaultBranch=main init -q
         git -C "$snap" -c user.email=dev@local -c user.name=dev add -A
+        # gitignored output of operator:local, still needed by Flux
+        if [ -d "$snap/dev/.operator-local" ]; then git -C "$snap" add -f dev/.operator-local; fi
         git -C "$snap" -c user.email=dev@local -c user.name=dev commit -qm "working tree snapshot"
         docker run --rm --network {{.NET}} -v "$snap":/src -w /src \
           -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/src \
@@ -243,6 +245,31 @@ tasks:
         $(test -f dev/values/{{.PKG}}.yaml && echo "-f dev/values/{{.PKG}}.yaml")
         $(test "{{.UPSTREAM_IMAGES}}" = "true" && test -f dev/values/upstream/{{.PKG}}.yaml && echo "-f dev/values/upstream/{{.PKG}}.yaml")
         {{if eq .IGNORE_ERROR "true"}}|| true{{end}}
+
+  operator:local:
+    desc: "Build the operator from a local checkout (OPERATOR_DIR), import the image into the cluster and vendor its chart; deploy it with CORE_VALUES=dev/values/operator-local.yaml (comma-join with other overlays)"
+    vars:
+      OPERATOR_DIR: '{{.OPERATOR_DIR | default "/home/rob/bb/bigbang-operator"}}'
+      IMAGE: ghcr.io/rjferguson21/bigbang-operator
+      TAG:
+        sh: echo "local-$(git -C {{.OPERATOR_DIR}} rev-parse --short HEAD)$(git -C {{.OPERATOR_DIR}} diff --quiet HEAD || echo -dirty)"
+    cmds:
+      - docker build -t {{.IMAGE}}:{{.TAG}} {{.OPERATOR_DIR}}
+      - k3d image import {{.IMAGE}}:{{.TAG}} -c {{.CLUSTER}}
+      # gitignored; gitea:up force-adds it to the snapshot so Flux sees it
+      - mkdir -p dev/.operator-local && rsync -a --delete {{.OPERATOR_DIR}}/chart/ dev/.operator-local/chart/
+      - |
+        cat > dev/values/operator-local.yaml <<EOF
+        packages:
+          bigbang-operator:
+            oci: null
+            chart: dev/.operator-local/chart
+            values:
+              image:
+                repository: {{.IMAGE}}
+                tag: {{.TAG}}
+        EOF
+      - echo "built {{.IMAGE}}:{{.TAG}}; deploy with CORE_VALUES=dev/values/operator-local.yaml"
 
   core:flux:
     desc: "Ensure Flux is present in some namespace (the k3d bootstrap installs it; this is a fallback for clusters without it, into flux-system)"
@@ -452,6 +479,87 @@ tasks:
     cmds:
       - task: cluster:recreate
       - task: core:deploy
+
+  egress:test:
+    desc: "Check egress through the waypoint (core deployed with istio.egressGateway.enabled): a bound host is reachable, a bound host the waypoint doesn't admit this namespace for is refused, and an unbound host is blocked. IMAGE needs curl."
+    vars:
+      NS: egress-e2e
+      IMAGE: '{{.IMAGE | default "registry1.dso.mil/ironbank/opensource/kubernetes/kubectl:v1.35"}}'
+      ALLOWED_HOST: '{{.ALLOWED_HOST | default "github.com"}}'
+      DENIED_HOST: '{{.DENIED_HOST | default "api.github.com"}}'
+      UNBOUND_HOST: '{{.UNBOUND_HOST | default "example.com"}}'
+    cmds:
+      - |
+        set -eo pipefail
+        k="kubectl --context {{.CTX}}"
+        $k create namespace {{.NS}} --dry-run=client -o yaml | $k apply -f -
+        $k label namespace {{.NS}} istio.io/dataplane-mode=ambient --overwrite
+        cat <<EOF | $k apply -f -
+        apiVersion: bigbang.dev/v1alpha1
+        kind: Package
+        metadata:
+          name: {{.NS}}
+          namespace: {{.NS}}
+        spec:
+          istio:
+            enabled: true
+            ambient:
+              enabled: true
+          networkPolicies:
+            enabled: true
+          routes:
+            outbound:
+              allowed:
+                enabled: true
+                hosts: [{{.ALLOWED_HOST}}]
+              # bound to the waypoint, but admitted only for another namespace
+              denied:
+                enabled: true
+                hosts: [{{.DENIED_HOST}}]
+                from:
+                  - source:
+                      namespaces: [nobody]
+        ---
+        apiVersion: v1
+        kind: Pod
+        metadata:
+          name: curl
+          namespace: {{.NS}}
+          labels:
+            app.kubernetes.io/name: curl
+        spec:
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: curl
+              image: {{.IMAGE}}
+              command: [sleep, "3600"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                limits: {cpu: 100m, memory: 64Mi}
+                requests: {cpu: 100m, memory: 64Mi}
+        EOF
+        $k -n {{.NS}} wait --for=condition=Ready package/{{.NS}} --timeout=120s
+        $k -n {{.NS}} wait --for=condition=Ready pod/curl --timeout=180s
+        probe() { $k -n {{.NS}} exec curl -- curl -s -o /dev/null -w '%{http_code}' --max-time 10 "https://$1" || true; }
+        fail=0
+        code=$(probe {{.ALLOWED_HOST}}); echo "bound, admitted   {{.ALLOWED_HOST}}: $code"
+        [ "$code" != "000" ] || { echo "FAIL: expected a response through the waypoint"; fail=1; }
+        code=$(probe {{.DENIED_HOST}}); echo "bound, not admitted {{.DENIED_HOST}}: $code"
+        [ "$code" = "000" ] || { echo "FAIL: expected the waypoint to refuse"; fail=1; }
+        code=$(probe {{.UNBOUND_HOST}}); echo "unbound           {{.UNBOUND_HOST}}: $code"
+        [ "$code" = "000" ] || { echo "FAIL: expected NetworkPolicy to block direct egress"; fail=1; }
+        [ "$fail" = 0 ] && echo "PASS: egress waypoint enforcement"
+        exit $fail
 
   playwright:install:
     desc: "Install the playwright suite's dependencies and chromium (WITH_DEPS=true also installs the OS packages, for CI runners)"

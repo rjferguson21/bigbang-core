@@ -1,0 +1,42 @@
+# -- Egress waypoint Gateway configuration
+waypoint:
+  # -- Name of the waypoint Gateway. ServiceEntries bind to it via the
+  # istio.io/use-waypoint and istio.io/use-waypoint-namespace labels.
+  name: egress-waypoint
+  # -- GatewayClass for the waypoint
+  gatewayClassName: istio-waypoint
+  listeners:
+    # -- HBONE listener port
+    port: 15008
+    # -- Which namespaces may attach routes. "All" is required for
+    # ServiceEntries in other namespaces to bind to this waypoint
+    # (the Gateway API default is Same-namespace only).
+    allowedRoutesNamespacesFrom: All
+  # -- Additional labels for the waypoint Gateway
+  labels: {}
+  # -- Additional annotations for the waypoint Gateway
+  annotations: {}
+  # -- Strategic-merge-patch overrides for the resources istiod generates for
+  # the waypoint, referenced from the Gateway via infrastructure.parametersRef.
+  # Supported keys: deployment, service, serviceAccount, horizontalPodAutoscaler,
+  # podDisruptionBudget. HPA and PDB are only created when their key is set.
+  # Set a key to null to drop it from the ConfigMap.
+  config:
+    deployment:
+      spec:
+        template:
+          spec:
+            containers:
+              - name: istio-proxy
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 128Mi
+                  limits:
+                    cpu: 100m
+                    memory: 128Mi
+
+defaultDeny:
+  # -- Enforce a default-deny baseline at the waypoint. Traffic is denied
+  # unless admitted by a route-attached ALLOW AuthorizationPolicy.
+  enabled: true

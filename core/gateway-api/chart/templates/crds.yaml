@@ -1,0 +1,6 @@
+{{- range $doc := .Files.Get "files/standard-install.yaml" | splitList "\n---\n" }}
+{{- if ($doc | fromYaml).apiVersion }}
+---
+{{ $doc }}
+{{- end }}
+{{- end }}

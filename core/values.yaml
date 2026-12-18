@@ -25,6 +25,12 @@ groups:
 istio:
   ambient:
     enabled: true
+  # Alpha: route package egress through a shared egress waypoint (requires
+  # ambient). Deploys gateway-api + istio-egress-gateway and sets the operator's
+  # global egress waypoint, so every ambient Package's outbound routes bind to
+  # it unless they opt out with egressGateway: false.
+  egressGateway:
+    enabled: false
 
 # Airgap/Zarf: packages created by Flux/the operator land in fresh namespaces
 # that have no registry pull secret, so once the zarf-agent rewrites image refs
@@ -87,7 +93,7 @@ packages:
     namespace: bigbang-operator
     oci:
       url: oci://ghcr.io/rjferguson21/charts/bigbang-operator
-      tag: 0.5.0-bb.0
+      tag: 0.7.0
     wave: 0
     values:
       # Shared egress/ingress definitions every Package can reference via
@@ -186,6 +192,14 @@ packages:
     namespace: istio-system
     chart: core/istio-crds/chart
     wave: 0
+  # Gateway API CRDs: waypoints are Gateway API Gateways (istio-waypoint class).
+  gateway-api:
+    enabled: true
+    requiresAmbient: true
+    releaseName: gateway-api
+    namespace: istio-system
+    chart: core/gateway-api/chart
+    wave: 0
   istiod:
     enabled: true
     releaseName: istiod
@@ -212,6 +226,18 @@ packages:
         service:
           annotations:
             metallb.io/loadBalancerIPs: 172.28.0.3
+  # Shared egress waypoint (istio.egressGateway.enabled). Wave 2 so it exists
+  # before any wave-3 workload's outbound routes bind to it: Istio fails open,
+  # and a route bound to a missing waypoint egresses directly.
+  istio-egress-gateway:
+    enabled: true
+    requiresAmbient: true
+    requiresEgressGateway: true
+    releaseName: istio-egress-gateway
+    namespace: istio-egress
+    chart: core/istio-egress-gateway/chart
+    wave: 2
+    meshInjection: true
   # Ambient data plane (only deployed when istio.ambient.enabled; requiresAmbient
   # gates them out of the package set otherwise). istio-cni installs the node CNI
   # plugin that redirects ambient-labeled pods to ztunnel, the per-node L4 mTLS proxy.

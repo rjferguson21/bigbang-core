@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0] (2026-12-17)
+
+### Added
+
+- `gateway-api` package (standard-channel Gateway API CRDs 1.5.1), deployed in ambient mode for Istio waypoints.
+- Alpha `istio.egressGateway.enabled` (ambient only): deploys the `istio-egress-gateway` package (the `istio-egress/egress-waypoint` waypoint with a default-deny AuthorizationPolicy) and sets the operator's global egress waypoint, so ambient Packages' outbound routes bind to it.
+- `requiresEgressGateway` package flag.
+- `task operator:local` (deploy an operator built from a local checkout), `task egress:test` (end-to-end waypoint enforcement check) and the `dev/values/egress-gateway.yaml` overlay.
+
+### Changed
+
+- Bump bigbang-operator to 0.7.0 (egress waypoint support; 0.6.0 dropped the unused Helm hook helper chart).
+
 ## [0.4.1] (2026-10-16)
 
 ### Added

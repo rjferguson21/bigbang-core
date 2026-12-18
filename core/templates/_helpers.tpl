@@ -2,17 +2,31 @@
 Effective enablement of a package. On when ALL hold:
   - the package's own `enabled` is true;
   - it isn't gated out of a disabled `group` (group enabled defaults true);
-  - if ambient-only (`requiresAmbient`, e.g. istio-cni/ztunnel), ambient is on.
-Args: dict "pkg" <package values> "ambient" <bool> "groups" <groups map>
+  - if ambient-only (`requiresAmbient`, e.g. istio-cni/ztunnel), ambient is on;
+  - if `requiresEgressGateway` (istio-egress-gateway), istio.egressGateway is on.
+Args: dict "pkg" <package values> "istio" <istio values> "groups" <groups map>
 Returns "true" when the package should be rendered, "" otherwise.
 */}}
 {{- define "core.pkgEnabled" -}}
 {{- $pkg := .pkg -}}
 {{- $groups := .groups | default dict -}}
+{{- $istio := .istio | default dict -}}
 {{- $groupOn := true -}}
 {{- with $pkg.group -}}{{- $groupOn = ne (dig . "enabled" true $groups) false -}}{{- end -}}
-{{- if and $pkg.enabled $groupOn -}}
-{{- if $pkg.requiresAmbient -}}{{ if .ambient }}true{{ end }}{{- else -}}true{{- end -}}
+{{- $ambientOn := or (not $pkg.requiresAmbient) (dig "ambient" "enabled" false $istio) -}}
+{{- $egressOn := or (not $pkg.requiresEgressGateway) (dig "egressGateway" "enabled" false $istio) -}}
+{{- if and $pkg.enabled $groupOn $ambientOn $egressOn -}}true{{- end -}}
+{{- end -}}
+
+{{/*
+The operator's global egress waypoint (`<namespace>/<name>`), derived from the
+istio-egress-gateway package so the binding and the waypoint can't drift.
+Empty unless that package is deployed. Args: merged values.
+*/}}
+{{- define "core.egressWaypoint" -}}
+{{- $pkg := get .packages "istio-egress-gateway" | default dict -}}
+{{- if eq (include "core.pkgEnabled" (dict "pkg" $pkg "istio" .istio "groups" .groups)) "true" -}}
+{{- printf "%s/%s" $pkg.namespace (dig "waypoint" "name" "egress-waypoint" ($pkg.values | default dict)) -}}
 {{- end -}}
 {{- end -}}
 

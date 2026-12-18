@@ -1,7 +1,7 @@
 <!-- Warning: Do not manually edit this file. See notes on gluon + helm-docs at the end of this file for more information. -->
 # bigbang-core
 
-![Version: 0.4.1](https://img.shields.io/badge/Version-0.4.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square) ![Maintenance Track: unknown](https://img.shields.io/badge/Maintenance_Track-unknown-red?style=flat-square)
+![Version: 0.5.0](https://img.shields.io/badge/Version-0.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square) ![Maintenance Track: unknown](https://img.shields.io/badge/Maintenance_Track-unknown-red?style=flat-square)
 
 Flux parent chart for the Big Bang core stack (Istio + Kyverno). Renders one Flux HelmRelease per core package, sequenced with dependsOn.
 
@@ -49,6 +49,7 @@ helm install bigbang-core chart/
 | groups.policy.enabled | bool | `true` |  |
 | groups.observability.enabled | bool | `true` |  |
 | istio.ambient.enabled | bool | `true` |  |
+| istio.egressGateway.enabled | bool | `false` |  |
 | imagePullSecret.copyFromReleaseNamespace | bool | `false` |  |
 | imagePullSecret.name | string | `"private-registry"` |  |
 | source.kind | string | `"GitRepository"` |  |
@@ -69,7 +70,7 @@ helm install bigbang-core chart/
 | packages.bigbang-operator.releaseName | string | `"bigbang-operator"` |  |
 | packages.bigbang-operator.namespace | string | `"bigbang-operator"` |  |
 | packages.bigbang-operator.oci.url | string | `"oci://ghcr.io/rjferguson21/charts/bigbang-operator"` |  |
-| packages.bigbang-operator.oci.tag | string | `"0.5.0-bb.0"` |  |
+| packages.bigbang-operator.oci.tag | string | `"0.7.0"` |  |
 | packages.bigbang-operator.wave | int | `0` |  |
 | packages.bigbang-operator.values.globalConfig.create | bool | `true` |  |
 | packages.bigbang-operator.values.globalConfig.routes.defaults.inbound.gateways[0] | string | `"istio-gateway/public-ingressgateway"` |  |
@@ -105,6 +106,12 @@ helm install bigbang-core chart/
 | packages.istio-crds.namespace | string | `"istio-system"` |  |
 | packages.istio-crds.chart | string | `"core/istio-crds/chart"` |  |
 | packages.istio-crds.wave | int | `0` |  |
+| packages.gateway-api.enabled | bool | `true` |  |
+| packages.gateway-api.requiresAmbient | bool | `true` |  |
+| packages.gateway-api.releaseName | string | `"gateway-api"` |  |
+| packages.gateway-api.namespace | string | `"istio-system"` |  |
+| packages.gateway-api.chart | string | `"core/gateway-api/chart"` |  |
+| packages.gateway-api.wave | int | `0` |  |
 | packages.istiod.enabled | bool | `true` |  |
 | packages.istiod.releaseName | string | `"istiod"` |  |
 | packages.istiod.namespace | string | `"istio-system"` |  |
@@ -117,6 +124,14 @@ helm install bigbang-core chart/
 | packages.istio-gateway.wave | int | `2` |  |
 | packages.istio-gateway.namespaceLabels.istio-injection | string | `"enabled"` |  |
 | packages.istio-gateway.values.upstream.service.annotations."metallb.io/loadBalancerIPs" | string | `"172.28.0.3"` |  |
+| packages.istio-egress-gateway.enabled | bool | `true` |  |
+| packages.istio-egress-gateway.requiresAmbient | bool | `true` |  |
+| packages.istio-egress-gateway.requiresEgressGateway | bool | `true` |  |
+| packages.istio-egress-gateway.releaseName | string | `"istio-egress-gateway"` |  |
+| packages.istio-egress-gateway.namespace | string | `"istio-egress"` |  |
+| packages.istio-egress-gateway.chart | string | `"core/istio-egress-gateway/chart"` |  |
+| packages.istio-egress-gateway.wave | int | `2` |  |
+| packages.istio-egress-gateway.meshInjection | bool | `true` |  |
 | packages.istio-cni.enabled | bool | `true` |  |
 | packages.istio-cni.requiresAmbient | bool | `true` |  |
 | packages.istio-cni.releaseName | string | `"istio-cni"` |  |

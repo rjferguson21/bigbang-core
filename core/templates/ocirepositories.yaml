@@ -1,7 +1,6 @@
 {{- $v := fromYaml (include "core.merged" .) }}
-{{- $ambient := dig "ambient" "enabled" false ($v.istio | default dict) }}
 {{- range $name, $pkg := $v.packages }}
-{{- if and $pkg.oci (eq (include "core.pkgEnabled" (dict "pkg" $pkg "ambient" $ambient "groups" $v.groups)) "true") }}
+{{- if and $pkg.oci (eq (include "core.pkgEnabled" (dict "pkg" $pkg "istio" $v.istio "groups" $v.groups)) "true") }}
 {{- $flux := mergeOverwrite (deepCopy $v.flux) (deepCopy ($pkg.flux | default dict)) }}
 ---
 apiVersion: source.toolkit.fluxcd.io/v1

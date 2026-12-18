@@ -4,6 +4,8 @@
 # exceeds etcd's request limit.
 alloy/
 bigbang-operator/
+gateway-api/
+istio-egress-gateway/
 grafana/
 istio-cni/
 istio-crds/

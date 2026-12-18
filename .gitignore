@@ -1,4 +1,8 @@
 k3d/.k3d.rendered.yaml
+
+# task operator:local output
+dev/.operator-local/
+dev/values/operator-local.yaml
 tests/node_modules/
 tests/test-results/
 

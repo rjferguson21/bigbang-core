@@ -1,0 +1,15 @@
+apiVersion: v2
+name: istio-egress-gateway
+description: Centralized egress waypoint for Istio ambient mode with a default-deny baseline. This variant drops bb-common; the bigbang-operator binds package outbound routes to the waypoint.
+type: application
+version: 0.1.5-bb.1
+icon: https://istio.io/latest/favicons/android-192x192.png
+keywords:
+  - istio
+  - egress
+  - waypoint
+  - ambient
+annotations:
+  bigbang.dev/maintenanceTrack: bb_integrated
+  bigbang.dev/upstreamReleaseNotesMarkdown: |
+    - [Istio release notes](https://istio.io/latest/news/releases) (the waypoint proxy is deployed and versioned by the cluster's istiod)

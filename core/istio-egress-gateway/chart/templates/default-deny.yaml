@@ -1,0 +1,23 @@
+{{- if .Values.defaultDeny.enabled }}
+# Default-deny baseline enforced at the waypoint: an ALLOW policy with no
+# rules matches nothing, so traffic is denied unless admitted by a
+# route-attached ALLOW policy. Attached to the Gateway via targetRefs —
+# a namespace-wide allow-nothing would be enforced by ztunnel against the
+# waypoint pod's inbound HBONE instead, breaking all egress.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ .Values.waypoint.name }}-default-deny
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.waypoint.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+spec:
+  targetRefs:
+    - kind: Gateway
+      group: gateway.networking.k8s.io
+      name: {{ .Values.waypoint.name }}
+  action: ALLOW
+{{- end }}

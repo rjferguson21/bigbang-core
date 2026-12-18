@@ -66,6 +66,16 @@ comma-separated list merged in order (composable with `PROFILE=`):
   profile's set plus the ambient data plane (istio-cni, ztunnel); Istio
   pulls from `mirror.gcr.io/istio`, Google's public cache of Docker Hub,
   which avoids Docker Hub's anonymous pull limits.
+- `dev/values/operator-local.yaml`: written by `task operator:local`, which
+  builds the operator from a local checkout (`OPERATOR_DIR`, default
+  `/home/rob/bb/bigbang-operator`), imports the image into the cluster and
+  vendors its chart under `dev/.operator-local/`. Use it to test unreleased
+  operator changes:
+
+  ```bash
+  task operator:local OPERATOR_DIR=/path/to/bigbang-operator
+  task core:deploy CORE_VALUES=dev/values/operator-local.yaml
+  ```
 
 For a cut-down stack (just the operator, the CRD charts and Istio, for testing
 one package at a time) use the `minimal` profile:

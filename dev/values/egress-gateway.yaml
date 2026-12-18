@@ -1,0 +1,5 @@
+# Alpha egress waypoint: deploys istio-egress-gateway and binds ambient
+# Packages' outbound routes to it (see docs/architecture.md).
+istio:
+  egressGateway:
+    enabled: true
