@@ -48,6 +48,19 @@
     },
   ],
   packageRules: [
+    // Images whose registry sits in a key the helm-values manager doesn't
+    // read (kyverno's defaultRegistry, neuvector's registry-with-path).
+    {
+      matchManagers: ['helm-values'],
+      matchPackageNames: ['ironbank/**'],
+      registryUrls: ['https://registry1.dso.mil'],
+    },
+    {
+      matchManagers: ['helm-values'],
+      matchFileNames: ['packages/neuvector/chart/values.yaml'],
+      matchPackageNames: ['controller', 'enforcer', 'manager'],
+      registryUrls: ['https://registry1.dso.mil/ironbank/neuvector/neuvector'],
+    },
     // One PR per package: its upstream subchart and images move together.
     {
       matchFileNames: [

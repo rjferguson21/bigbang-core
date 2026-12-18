@@ -4,7 +4,7 @@
 For every chart whose Chart.yaml or values.yaml Renovate changed: bump the
 chart version (`<upstream>-bb.0` when the upstream subchart or appVersion moved,
 otherwise `-bb.N+1`), re-vendor subcharts, refresh the Gateway API CRDs, add a
-CHANGELOG entry, and carry image changes into zarf/zarf.yaml. An operator bump
+CHANGELOG entry, and rebuild zarf/zarf.yaml's image list. An operator bump
 in core/values.yaml bumps the core chart's patch version. READMEs are
 regenerated separately (`task readme`).
 
@@ -66,7 +66,7 @@ def set_version(path, version):
     path.write_text(re.sub(r"(?m)^version: .*$", f"version: {version}", text, count=1))
 
 
-def finalize_chart(chart_dir, zarf):
+def finalize_chart(chart_dir):
     chart_path = chart_dir / "Chart.yaml"
     base_text = at_base(str(chart_path))
     if base_text is None:
@@ -96,7 +96,6 @@ def finalize_chart(chart_dir, zarf):
         old = base_images.get(name)
         if old and old != ref:
             changes.append(f"Update {name} image from `{old}` to `{ref}`")
-            zarf.append((old, ref))
     values = str(chart_dir / "values.yaml")
     if not changes and at_base(values) != pathlib.Path(values).read_text():
         changes.append("Update image tags in values.yaml")
@@ -120,6 +119,28 @@ def finalize_chart(chart_dir, zarf):
     return True
 
 
+def zarf_images(text, images):
+    """Rebuild zarf.yaml's registry1 image entries as `images`, sorted. The list
+    is the union of the core charts' helm.sh/images annotations, so swapping
+    one tag in place would drop images other charts still use. Comments and
+    other entries (the operator) stay where they are."""
+    lines = text.splitlines(keepends=True)
+    start = next(i for i, line in enumerate(lines) if line.rstrip() == "    images:") + 1
+    end = start
+    while end < len(lines) and re.match(r"      (- |#)", lines[end]):
+        end += 1
+    kept = [line for line in lines[start:end] if not line.startswith("      - registry1.dso.mil/")]
+    entries = [f"      - {image}\n" for image in sorted(images)]
+    return "".join(lines[:start] + kept + entries + lines[end:])
+
+
+def core_images():
+    out = set()
+    for chart in sorted(pathlib.Path("core").glob("*/chart/Chart.yaml")):
+        out.update(i for i in images(yaml.safe_load(chart.read_text())).values() if i.startswith("registry1.dso.mil/"))
+    return out
+
+
 def operator_tag(text):
     m = re.search(r"url: oci://ghcr\.io/rjferguson21/charts/bigbang-operator\n\s+tag: (\S+)", text or "")
     return m.group(1) if m else None
@@ -140,15 +161,11 @@ def finalize_core():
 def main():
     changed = git("diff", "--name-only", f"{BASE}...HEAD").split()
     chart_dirs = sorted({m.group(1) for f in changed if (m := CHART_FILE.match(f))})
-    zarf = []
-    touched = [finalize_chart(pathlib.Path(d), zarf) for d in chart_dirs]
+    touched = [finalize_chart(pathlib.Path(d)) for d in chart_dirs]
     touched.append(finalize_core())
-    if zarf:
+    if any(d.startswith("core/") for d in chart_dirs):
         path = pathlib.Path("zarf/zarf.yaml")
-        text = path.read_text()
-        for old, new in zarf:
-            text = text.replace(old, new)
-        path.write_text(text)
+        path.write_text(zarf_images(path.read_text(), core_images()))
     if any(touched):
         print("charts changed; regenerate READMEs with `task readme`")
 
