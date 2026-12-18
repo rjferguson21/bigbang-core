@@ -15,11 +15,11 @@ annotations:
     - [and our upstream application release notes here](https://grafana.com/docs/grafana/latest/release-notes/)
   helm.sh/images: |
     - name: grafana
-      image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.2.1
+      image: registry1.dso.mil/ironbank/big-bang/grafana/grafana-plugins:13.4.0
     - name: k8s-sidecar
-      image: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.11.2
+      image: registry1.dso.mil/ironbank/kiwigrid/k8s-sidecar:2.18.0
     - name: init-chown-data
-      image: registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.8
+      image: registry1.dso.mil/ironbank/redhat/ubi/ubi9-minimal:9.9
       condition: initChownData.enabled
     - name: test-framework
       image: registry1.dso.mil/ironbank/opensource/bats/bats:1.14.0
@@ -27,11 +27,11 @@ annotations:
     - name: base
       image: registry1.dso.mil/ironbank/big-bang/base:2.1.0
     - name: image-renderer
-      image: registry1.dso.mil/ironbank/opensource/grafana/grafana-image-renderer:v5.12.3
+      image: registry1.dso.mil/ironbank/opensource/grafana/grafana-image-renderer:v5.12.15
 type: application
 dependencies:
   - name: grafana
-    version: 13.2.5
+    version: 13.7.0
     repository: https://grafana-community.github.io/helm-charts
     alias: upstream
 keywords:
