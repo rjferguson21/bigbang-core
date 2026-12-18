@@ -160,7 +160,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/redhat/ubi/ubi9-minimal
-        tag: "9.8"
+        tag: "9.9"
         sha: ""
         pullPolicy: IfNotPresent
         imagePullSecrets:
