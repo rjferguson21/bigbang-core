@@ -71,7 +71,7 @@ upstream:
     testFramework:
       registry: registry1.dso.mil
       repository: ironbank/opensource/bats/bats
-      tag: 1.13.0
+      tag: 1.14.0
       pullSecrets:
         - private-registry
       imagePullPolicy: IfNotPresent
