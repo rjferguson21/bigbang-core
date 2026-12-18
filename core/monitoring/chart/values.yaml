@@ -54,7 +54,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/big-bang/grafana/grafana-plugins
-      tag: 13.0.1
+      tag: 13.4.0
       pullSecrets:
         - private-registry
     containerSecurityContext:
@@ -71,7 +71,7 @@ upstream:
     testFramework:
       registry: registry1.dso.mil
       repository: ironbank/opensource/bats/bats
-      tag: 1.13.0
+      tag: 1.14.0
       pullSecrets:
         - private-registry
       imagePullPolicy: IfNotPresent
@@ -114,7 +114,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/kiwigrid/k8s-sidecar
-        tag: 2.8.1
+        tag: 2.18.0
         imagePullSecrets:
           - name: private-registry
       resources:
@@ -160,7 +160,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/redhat/ubi/ubi9-minimal
-        tag: "9.8"
+        tag: "9.9"
         sha: ""
         pullPolicy: IfNotPresent
         imagePullSecrets:
@@ -225,7 +225,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/prometheus/node-exporter
-      tag: v1.11.1
+      tag: v1.12.1
       imagePullSecrets:
         - name: private-registry
       distroless: false
@@ -335,13 +335,13 @@ upstream:
     thanosImage:
       registry: registry1.dso.mil
       repository: ironbank/opensource/thanos/thanos
-      tag: v0.41.0
+      tag: v0.42.2
       sha: ""
     ## kubectl image to use when cleaning up
     kubectlImage:
       registry: registry1.dso.mil
       repository: ironbank/opensource/kubernetes/kubectl
-      tag: v1.35.6
+      tag: v1.37.4
       sha: ""
       pullPolicy: IfNotPresent
   ## Deploy a Prometheus instance
@@ -354,7 +354,7 @@ upstream:
       image:
         registry: registry1.dso.mil
         repository: ironbank/opensource/prometheus/prometheus
-        tag: v3.13.0
+        tag: v3.13.1
         sha: ""
         imagePullSecrets:
           - name: private-registry
@@ -410,7 +410,7 @@ upstream:
     image:
       registry: registry1.dso.mil
       repository: ironbank/opensource/thanos/thanos
-      tag: v0.41.0
+      tag: v0.42.2
       sha: ""
       imagePullSecrets:
         - name: private-registry
@@ -602,7 +602,7 @@ blackboxExporter:
     registry: registry1.dso.mil
     repository: ironbank/opensource/prometheus/blackbox_exporter
     # Overrides the image tag whose default is {{ printf "v%s" .Chart.AppVersion }}
-    tag: v0.28.0
+    tag: v0.29.1
     pullSecrets:
       - private-registry
   ## User and Group to run blackbox-exporter container as
@@ -720,7 +720,7 @@ snmpExporter:
   nameOverride: prometheus-snmp-exporter
   image:
     repository: registry1.dso.mil/ironbank/opensource/prometheus/snmp_exporter
-    tag: v0.30.1
+    tag: v0.31.0
     imagePullSecrets:
       - name: private-registry
   configmapReload:
