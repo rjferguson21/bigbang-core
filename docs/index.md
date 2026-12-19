@@ -1,20 +1,37 @@
 # bigbang-core
 
-A Big Bang built on the [bigbang-operator](https://repo1.dso.mil/big-bang/product/packages/bigbang-operator)
+A Big Bang built on the [bigbang-operator](https://rjferguson21.github.io/bigbang-operator/)
 instead of `bb-common`. Each package chart wraps its upstream chart and emits a
-`bigbang.dev/v1alpha1 Package` custom resource; the operator reconciles that CR
-into the Istio and NetworkPolicy resources Big Bang would otherwise render at
-template time. The core stack is deployed by Flux from this repo; the app
-packages are deployed with Helm on top of it.
+`bigbang.dev/v1alpha1 Package` custom resource; the operator reconciles it into
+the Istio and NetworkPolicy resources Big Bang would otherwise render at
+template time. Flux deploys the core stack from this repo; app packages are
+installed with Helm on top.
 
-To stand up a cluster in one command, see the
-[Quick start](https://github.com/rjferguson21/bigbang-core#quick-start) in the repo README.
+## Dev quickstart
 
-## Documentation
+Needs docker, [k3d](https://k3d.io), [Task](https://taskfile.dev), helm,
+kubectl, [yq](https://github.com/mikefarah/yq) v4, envsubst and rsync.
 
-- [Architecture](architecture.md) — how the operator, core chart and packages fit together
-- [Dev workflow](dev-workflow.md) — the Taskfile harness, cluster lifecycle and profiles
-- [CI](ci.md) — what the GitHub Actions pipeline does
-- [Dependency updates](updatecli.md) — updatecli and the finalize workflow
-- [Testing](testing.md) — the shared Playwright end-to-end suite
-- [Packages](packages.md) — the app and core package list
+```bash
+git clone https://github.com/rjferguson21/bigbang-core && cd bigbang-core
+
+# No Iron Bank creds: minimal core (operator, CRDs, Istio) on public images
+task core:up UPSTREAM_IMAGES=true PROFILE=minimal CORE_VALUES=dev/values/upstream-images.yaml
+
+# With REGISTRY1_USERNAME / REGISTRY1_PASSWORD set: the full core stack
+task core:up
+
+task status   # operator pods + Package CRs
+task down     # delete the cluster
+```
+
+`task` on its own builds everything: cluster, core and all app packages. See
+[Dev workflow](dev-workflow.md) for profiles, redeploys and the rest of the
+Taskfile.
+
+## Where to next
+
+- [Core packages](packages.md#core-packages): what the core stack installs
+- [App packages](packages.md#app-packages): packages deployed on top of core
+- [bigbang-operator docs](https://rjferguson21.github.io/bigbang-operator/): the `Package` CR, Istio, network policies and routes
+- [Architecture](architecture.md): how the operator, core chart and packages fit together
