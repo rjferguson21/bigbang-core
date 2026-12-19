@@ -43,6 +43,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Deploy in your environment: deploy.md
   - Guide:
       - architecture.md
       - dev-workflow.md

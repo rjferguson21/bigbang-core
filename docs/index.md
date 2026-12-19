@@ -33,6 +33,7 @@ pieces fit together.
 
 ## Where to next
 
+- [Deploy in your environment](deploy.md): install core on a cluster you already run
 - [Core packages](packages.md#core-packages): what the core stack installs
 - [App packages](packages.md#app-packages): packages deployed on top of core
 - [bigbang-operator docs](https://rjferguson21.github.io/bigbang-operator/): the `Package` CR, Istio, network policies and routes
