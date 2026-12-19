@@ -1,10 +1,24 @@
 name: CI
 
+# Skip the cluster run when only docs change. There are no required checks, so
+# a skipped run doesn't block merging.
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - docs/**
+      - mkdocs.yml
+      - scripts/mkdocs_readmes.py
+      - .github/workflows/pages.yaml
   push:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - docs/**
+      - mkdocs.yml
+      - scripts/mkdocs_readmes.py
+      - .github/workflows/pages.yaml
   workflow_dispatch:
 jobs:
   core-minimal:
