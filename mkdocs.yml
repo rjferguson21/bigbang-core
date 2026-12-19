@@ -48,3 +48,4 @@ nav:
   - Packages:
       - packages.md
       # Package READMEs are added under reference/ by scripts/mkdocs_readmes.py.
+  - bigbang-operator: https://rjferguson21.github.io/bigbang-operator/
