@@ -410,6 +410,11 @@ tasks:
       - kubectl --context {{.CTX}} get packages -A
       - kubectl --context {{.CTX}} get pods -A --no-headers | grep -vE "Running|Completed" || echo "all pods running"
 
+  docs:
+    desc: Serve the docs site locally with live reload (MkDocs Material, via uvx)
+    cmds:
+      - uvx --with mkdocs-material==9.8.3 mkdocs serve
+
   readme:
     desc: >-
       Regenerate the helm-docs-managed READMEs (those marked "Do not manually edit"), writing each to

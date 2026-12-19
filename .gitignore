@@ -14,3 +14,6 @@ zarf-config.toml
 # Python chart checks
 tests/__pycache__/
 __pycache__/
+
+# MkDocs build output
+site/
