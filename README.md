@@ -58,7 +58,8 @@ registry1 pull-through cache seeded with them. Without them, pass
 
 ## Documentation
 
-Full docs live in [`docs/`](docs/) (published to GitHub Pages):
+Full docs live in [`docs/`](docs/) and are published, with every package README,
+at <https://rjferguson21.github.io/bigbang-core/> (`task docs` serves them locally):
 
 - [Architecture](docs/architecture.md) — how the operator, core chart and packages fit together
 - [Dev workflow](docs/dev-workflow.md) — the Taskfile harness, cluster lifecycle and profiles

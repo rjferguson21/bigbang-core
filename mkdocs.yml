@@ -1,0 +1,50 @@
+site_name: bigbang-core
+site_description: A Big Bang built on the bigbang-operator instead of bb-common.
+site_url: https://rjferguson21.github.io/bigbang-core/
+repo_url: https://github.com/rjferguson21/bigbang-core
+repo_name: rjferguson21/bigbang-core
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-4
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-7
+        name: Light mode
+
+hooks:
+  - scripts/mkdocs_readmes.py
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.details
+
+nav:
+  - Home: index.md
+  - Guide:
+      - architecture.md
+      - dev-workflow.md
+      - ci.md
+      - updatecli.md
+      - testing.md
+  - Packages:
+      - packages.md
+      # Package READMEs are added under reference/ by scripts/mkdocs_readmes.py.
