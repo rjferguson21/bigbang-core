@@ -25,9 +25,11 @@ task status   # operator pods + Package CRs
 task down     # delete the cluster
 ```
 
-`task` on its own builds everything: cluster, core and all app packages. See
-[Dev workflow](dev-workflow.md) for profiles, redeploys and the rest of the
-Taskfile.
+App packages are a separate step once core is up: `task packages:deploy`
+installs all of them, or `task package:deploy PKG=kiali RELEASE=kiali NS=kiali`
+installs one. See [Dev workflow](dev-workflow.md) for profiles, redeploys and
+the rest of the Taskfile, and [Architecture](architecture.md) for how the
+pieces fit together.
 
 ## Where to next
 

@@ -1,5 +1,52 @@
 # Architecture
 
+## Components
+
+```mermaid
+flowchart TB
+  task["Taskfile"]
+
+  subgraph cluster["k3d cluster (bb-k3d: MetalLB + Flux)"]
+    subgraph flux["Reconciled by Flux"]
+      gitrepo["GitRepository<br/>gitea snapshot or REPO_URL"]
+      parent["HelmRelease bigbang-core<br/>core/ chart"]
+      children["HelmRelease per core package<br/>dependsOn by wave"]
+    end
+    operator["bigbang-operator<br/>OCI chart, wave 0"]
+    corecharts["Core package charts<br/>istiod, kyverno, monitoring, ..."]
+    appcharts["App package charts<br/>kiali, keycloak, tempo, ..."]
+    pkgcr[("Package CRs<br/>bigbang.dev/v1alpha1")]
+    generated["Istio + NetworkPolicy resources<br/>AuthorizationPolicy, PeerAuthentication,<br/>ServiceEntry, VirtualService, NetworkPolicy"]
+  end
+
+  task -->|"core:deploy"| gitrepo
+  task -->|"packages:deploy<br/>(helm install)"| appcharts
+  gitrepo -->|chart source| parent
+  parent -->|renders| children
+  children -->|installs| operator
+  children -->|installs| corecharts
+  corecharts -->|emit| pkgcr
+  appcharts -->|emit| pkgcr
+  operator -->|watches| pkgcr
+  operator -->|generates| generated
+```
+
+Core packages install in waves. Each HelmRelease `dependsOn` every enabled
+package in a lower wave, so a wave starts only when the one before is Ready:
+
+```mermaid
+flowchart LR
+  w0["Wave 0<br/>bigbang-operator<br/>prometheus-operator-crds<br/>istio-crds<br/>gateway-api*"]
+  w1["Wave 1<br/>istiod<br/>istio-cni*, ztunnel*<br/>kyverno"]
+  w2["Wave 2<br/>istio-gateway<br/>kyverno-policies<br/>istio-egress-gateway (alpha)"]
+  w3["Wave 3<br/>monitoring, loki<br/>grafana, alloy"]
+  w0 --> w1 --> w2 --> w3
+```
+
+\* Ambient mode only (the default). The `minimal` profile drops kyverno,
+kyverno-policies and wave 3. App packages are not part of the waves: they are
+installed with Helm once core is up.
+
 ## How it fits together
 
 - **[`core/`](https://github.com/rjferguson21/bigbang-core/blob/main/core/README.md)** is a Helm chart that renders one Flux
