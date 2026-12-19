@@ -31,7 +31,7 @@ Other entry points:
 
 ```bash
 task cluster:recreate      # just the k3d cluster (MetalLB + Flux, no core); add UPSTREAM_IMAGES=true without creds
-task                       # the whole thing: cluster → core → all app packages
+task                       # same as core:up (app packages are a separate packages:deploy)
 ```
 
 ## Repo layout
