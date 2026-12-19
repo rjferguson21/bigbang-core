@@ -33,6 +33,12 @@ bigbangPackage:
           to:
             definition:
               kubeAPI: true
+        # istio-cni-node runs on the pod network in this namespace, so the
+        # default deny covers it too.
+        istio-cni:
+          to:
+            definition:
+              kubeAPI: true
     ingress:
       defaults:
         allowInNamespace:

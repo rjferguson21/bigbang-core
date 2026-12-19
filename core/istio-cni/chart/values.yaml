@@ -3,11 +3,6 @@
 upstream:
   ambient:
     enabled: true
-  # In 1.32.1 the repair controller's pod informer can hang on startup, which
-  # blocks the agent from ever going ready. Repair only fixes sidecar pods
-  # that race the CNI install; ambient enrollment doesn't use it.
-  repair:
-    enabled: false
   global:
     hub: registry1.dso.mil/ironbank/opensource/istio
     tag: 1.32.1

@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.32.1-bb.1] (2026-12-18)
+
+### Fixed
+
+- Allow istio-cni-node egress to the Kubernetes API; the namespace default deny blocked it, which hung the istio-cni repair controller on startup
+
 ## [1.32.1-bb.0] (2026-12-18)
 
 ### Changed
