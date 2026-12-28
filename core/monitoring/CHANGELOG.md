@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [87.21.0-bb.1] (2026-12-28)
+
+### Changed
+
+- Update prometheus-snmp-exporter subchart from 9.22.0 to 9.22.1
+
 ## [87.21.0-bb.0] (2026-12-18)
 
 ### Changed
